@@ -1,0 +1,53 @@
+<h1 class="titulo">Sugerencias de sabores</h1>
+<p class="subtitulo mb-6">Lo que piden los clientes desde el buscador de la tienda</p>
+
+<div class="grid sm:grid-cols-3 gap-4 mb-5">
+  <div class="rounded-2xl bg-rosa-100 p-5"><p class="text-sm font-semibold">Pendientes de revisar</p><p class="text-3xl font-extrabold mt-1">{{ pendientes }}</p></div>
+  <div class="rounded-2xl bg-menta-100 p-5"><p class="text-sm font-semibold">Total recibidas</p><p class="text-3xl font-extrabold mt-1">{{ sugerencias.length }}</p></div>
+  <div class="rounded-2xl bg-rosa-100 p-5">
+    <p class="text-sm font-semibold">Más pedidos</p>
+    <p class="text-sm mt-2 leading-relaxed">
+      @for (m of masPedidos; track m.sabor; let ultimo = $last) { <b>{{ m.sabor }}</b> ({{ m.veces }}){{ ultimo ? '' : ' · ' }} }
+      @empty { <span class="text-gray-500">Aún no hay sugerencias</span> }
+    </p>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-5">
+  <button type="button" class="filtro" [class.filtro-activo]="filtro === 'todas'" (click)="filtro = 'todas'">Todas</button>
+  <button type="button" class="filtro" [class.filtro-activo]="filtro === 'pendientes'" (click)="filtro = 'pendientes'">Pendientes</button>
+  <button type="button" class="filtro" [class.filtro-activo]="filtro === 'revisadas'" (click)="filtro = 'revisadas'">Revisadas</button>
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar sabor, cliente o comentario..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Fecha</th><th>Sabor</th><th>Presentación</th><th>Cliente</th><th>Comentario</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      @for (s of tabla.de(filtradas); track s.id_sugerencia) {
+        <tr>
+          <td class="whitespace-nowrap">{{ s.fecha | date:'dd/MM/yyyy' }}</td>
+          <td class="font-bold">{{ s.sabor }}</td>
+          <td>{{ s.tipo_producto || 'Cualquiera' }}</td>
+          <td>{{ s.nombre || 'Invitado' }}</td>
+          <td class="max-w-xs text-gray-600">{{ s.comentario || '—' }}</td>
+          <td>
+            @if (s.revisada) { <span class="chip bg-menta-100 text-menta-700">Revisada</span> }
+            @else { <span class="chip bg-amber-100 text-amber-800">Pendiente</span> }
+          </td>
+          <td class="text-right whitespace-nowrap space-x-1">
+            <button type="button" class="btn-blanco !py-2 !px-3" (click)="marcar(s)" [title]="s.revisada ? 'Marcar como pendiente' : 'Marcar como revisada'">
+              <app-icono [nombre]="s.revisada ? 'reloj' : 'check'" [tam]="15"></app-icono>
+            </button>
+            <button type="button" class="btn-peligro !py-2 !px-3" (click)="eliminar(s)" title="Eliminar"><app-icono nombre="basura" [tam]="15"></app-icono></button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7" class="text-center text-gray-500 py-10">No hay sugerencias</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

@@ -1,0 +1,57 @@
+<app-pasos-compra [actual]="1"></app-pasos-compra>
+
+@if (carrito.items.length === 0) {
+  <div class="tarjeta p-12 text-center">
+    <div class="w-24 h-24 mx-auto"><app-icono-helado tipo="Barquillos" [tam]="44" class="h-24"></app-icono-helado></div>
+    <h1 class="text-2xl font-extrabold mt-4">Tu carrito está vacío</h1>
+    <p class="text-gray-500 mt-1">Agrega tus helados favoritos para empezar.</p>
+    <a routerLink="/tienda" class="btn-rosa mt-6">Ir a la tienda</a>
+  </div>
+} @else {
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
+    <section class="tarjeta p-4 sm:p-6 min-w-0">
+      <h1 class="titulo mb-4">Carrito de compras</h1>
+
+      <ul>
+        @for (item of carrito.items; track item.id_producto; let i = $index) {
+          <li class="flex items-center gap-3 sm:gap-4 py-4 border-t border-gray-100">
+            <app-icono-helado [tipo]="item.tipo" [imagen]="item.imagen" [indice]="i" [tam]="28" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0"></app-icono-helado>
+            <div class="flex-1 min-w-0">
+              <p class="font-bold truncate">{{ item.nombre }}</p>
+              <p class="text-sm text-gray-500">{{ item.precio | currency:'MXN':'symbol-narrow' }} c/u</p>
+            </div>
+            <div class="flex items-center bg-[#F3F1EE] rounded-xl">
+              <button type="button" class="px-3 py-2 font-bold" (click)="cambiar(item.id_producto, item.cantidad - 1)" aria-label="Menos">–</button>
+              <span class="w-8 text-center font-bold">{{ item.cantidad }}</span>
+              <button type="button" class="px-3 py-2 font-bold" (click)="cambiar(item.id_producto, item.cantidad + 1)" aria-label="Más">+</button>
+            </div>
+            <button type="button" class="btn-blanco !px-3" (click)="quitar(item.id_producto)" aria-label="Quitar">
+              <app-icono nombre="basura" [tam]="16"></app-icono>
+            </button>
+          </li>
+        }
+      </ul>
+
+      <div class="border-t border-gray-100 pt-5 mt-2">
+        <label class="label">Cupón de descuento</label>
+        <form (ngSubmit)="aplicarCupon()" class="flex gap-2">
+          <input name="cupon" [(ngModel)]="codigoCupon" class="input uppercase" placeholder="Ej. FRESA2X1">
+          <button type="submit" class="btn-menta !px-4 sm:!px-6 shrink-0">Aplicar</button>
+        </form>
+        @if (mensajeCupon) {
+          <p class="text-sm font-semibold mt-2" [class.text-menta-700]="cuponValido" [class.text-rosa-700]="!cuponValido">
+            {{ cuponValido ? '✓ ' : '' }}{{ mensajeCupon }}
+          </p>
+        }
+      </div>
+
+      <a routerLink="/tienda" class="enlace text-sm inline-flex items-center gap-1 mt-5">
+        <app-icono nombre="flecha-izq" [tam]="16"></app-icono> Seguir comprando
+      </a>
+    </section>
+
+    <app-resumen-pedido [resumen]="resumen">
+      <button type="button" class="btn-rosa w-full mt-5 !py-3" [disabled]="!resumen" (click)="continuar()">Continuar a entrega</button>
+    </app-resumen-pedido>
+  </div>
+}

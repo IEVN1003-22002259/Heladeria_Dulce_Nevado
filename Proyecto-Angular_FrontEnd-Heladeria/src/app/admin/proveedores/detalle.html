@@ -1,0 +1,92 @@
+<a routerLink="/admin/proveedores" class="enlace text-sm inline-flex items-center gap-1 mb-5"><app-icono nombre="flecha-izq" [tam]="16"></app-icono> Volver a proveedores</a>
+
+@if (proveedor) {
+  <div class="flex flex-wrap items-center gap-4 mb-6">
+    <span class="w-[72px] h-[72px] rounded-2xl bg-rosa-100 flex items-center justify-center"><app-icono nombre="camion" [tam]="34"></app-icono></span>
+    <div class="flex-1 min-w-48">
+      <h1 class="titulo">{{ proveedor.nombre }}</h1>
+      <p class="subtitulo">Proveedor desde {{ proveedor.fecha_alta | date:'MMMM yyyy' }}</p>
+    </div>
+    <span [class]="proveedor.estado | estadoColor">{{ proveedor.estado }}</span>
+    <a [routerLink]="['/admin/proveedores/editar', proveedor.id_proveedor]" class="btn-blanco"><app-icono nombre="lapiz" [tam]="16"></app-icono> Editar</a>
+    <a routerLink="/admin/compras/nueva" [queryParams]="{ proveedor: proveedor.id_proveedor }" class="btn-rosa"><app-icono nombre="carrito" [tam]="16"></app-icono> Nueva compra</a>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-4 mb-6">
+    <div class="tarjeta p-5">
+      <p class="text-sm text-gray-500 font-semibold">Contacto</p>
+      <p class="font-bold text-lg mt-1">{{ proveedor.contacto || '—' }}</p>
+      <p class="flex items-center gap-2 text-sm mt-2"><app-icono nombre="telefono" [tam]="16"></app-icono> {{ proveedor.telefono }}</p>
+      <p class="flex items-center gap-2 text-sm mt-1 break-all"><app-icono nombre="correo" [tam]="16"></app-icono> {{ proveedor.correo || '—' }}</p>
+    </div>
+    <div class="tarjeta p-5">
+      <p class="text-sm text-gray-500 font-semibold">Dirección</p>
+      <p class="flex items-start gap-2 text-sm mt-1"><app-icono nombre="ubicacion" [tam]="16"></app-icono> {{ proveedor.direccion || '—' }}</p>
+      <p class="text-sm text-gray-500 font-semibold mt-3">Días de entrega</p>
+      <p class="text-sm mt-1">{{ proveedor.dias_entrega || '—' }}</p>
+    </div>
+    <div class="tarjeta p-5">
+      <p class="text-sm text-gray-500 font-semibold">Condiciones</p>
+      <p class="text-sm mt-1">{{ proveedor.condiciones_pago }}</p>
+      <p class="text-sm text-gray-500 font-semibold mt-3">Compras este mes</p>
+      <p class="text-2xl font-extrabold">{{ proveedor.compras_mes | currency:'MXN':'symbol-narrow' }}</p>
+    </div>
+  </div>
+
+  <div class="grid xl:grid-cols-2 gap-4">
+    <div class="tarjeta p-5">
+      <h2 class="text-xl font-bold mb-4">Lista de precios</h2>
+      <div class="rounded-xl border border-gray-100">
+        <app-tabla-buscar [tabla]="tablaPrecios" placeholder="Buscar insumo..."></app-tabla-buscar>
+        <div class="overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th>Insumo</th><th>Unidad</th><th class="text-right">Precio</th><th>Actualizado</th></tr></thead>
+          <tbody>
+            @for (precio of tablaPrecios.de(proveedor.precios); track precio.id_insumo) {
+              <tr>
+                <td>{{ precio.insumo }}</td><td>{{ precio.unidad }}</td>
+                <td class="text-right font-semibold">{{ precio.precio | currency:'MXN':'symbol-narrow' }}</td>
+                <td>{{ precio.fecha_actualizacion | date:'dd/MM/yyyy' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-gray-500 py-6">Sin precios registrados</td></tr>
+            }
+          </tbody>
+        </table>
+        </div>
+        <app-tabla-paginas [tabla]="tablaPrecios"></app-tabla-paginas>
+      </div>
+    </div>
+
+    <div class="tarjeta p-5">
+      <h2 class="text-xl font-bold mb-4">Últimas compras</h2>
+      <div class="rounded-xl border border-gray-100">
+        <app-tabla-buscar [tabla]="tablaCompras" placeholder="Buscar compra..."></app-tabla-buscar>
+        <div class="overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th>Compra</th><th>Fecha</th><th class="text-right">Total</th><th>Estado</th></tr></thead>
+          <tbody>
+            @for (compra of tablaCompras.de(proveedor.ultimas_compras); track compra.id_compra) {
+              <tr>
+                <td class="font-semibold">{{ compra.folio }}</td>
+                <td>{{ compra.fecha | date:'dd/MM/yyyy' }}</td>
+                <td class="text-right">{{ compra.total | currency:'MXN':'symbol-narrow' }}</td>
+                <td><span [class]="compra.estado | estadoColor">{{ compra.estado }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-gray-500 py-6">Sin compras todavía</td></tr>
+            }
+          </tbody>
+        </table>
+        </div>
+        <app-tabla-paginas [tabla]="tablaCompras"></app-tabla-paginas>
+      </div>
+    </div>
+  </div>
+
+  @if (proveedor.notas) {
+    <div class="tarjeta p-5 mt-4"><p class="text-sm text-gray-500 font-semibold">Notas</p><p class="mt-1">{{ proveedor.notas }}</p></div>
+  }
+} @else {
+  <div class="h-96 rounded-2xl bg-gray-100 animate-pulse"></div>
+}

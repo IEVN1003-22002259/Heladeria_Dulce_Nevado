@@ -1,0 +1,94 @@
+<app-pasos-compra [actual]="3"></app-pasos-compra>
+
+<div class="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
+  <section class="tarjeta p-6">
+    <h1 class="titulo mb-5">Método de pago</h1>
+
+    <div class="grid sm:grid-cols-3 gap-3 mb-6">
+      <button type="button" (click)="metodo = 'tarjeta'" class="text-left rounded-2xl border-2 p-4 transition"
+              [class.border-rosa-400]="metodo === 'tarjeta'" [class.bg-rosa-50]="metodo === 'tarjeta'" [class.border-gray-200]="metodo !== 'tarjeta'">
+        <span class="flex items-center gap-2 font-bold"><app-icono nombre="tarjeta" [tam]="20"></app-icono> Tarjeta</span>
+        <span class="text-sm text-gray-500">Débito o crédito</span>
+      </button>
+
+      <button type="button" (click)="metodo = 'efectivo'" [disabled]="!!motivoSinEfectivo"
+              class="text-left rounded-2xl border-2 p-4 transition disabled:opacity-60 disabled:cursor-not-allowed"
+              [class.border-rosa-400]="metodo === 'efectivo'" [class.bg-rosa-50]="metodo === 'efectivo'" [class.border-gray-200]="metodo !== 'efectivo'">
+        <span class="flex items-center gap-2 font-bold">
+          <app-icono nombre="dinero" [tam]="20"></app-icono> Efectivo
+          @if (motivoSinEfectivo) { <span class="text-xs">🔒</span> }
+        </span>
+        <span class="text-sm text-gray-500">Paga al recoger en tienda</span>
+      </button>
+
+      <button type="button" (click)="metodo = 'ticket'" class="text-left rounded-2xl border-2 p-4 transition"
+              [class.border-rosa-400]="metodo === 'ticket'" [class.bg-rosa-50]="metodo === 'ticket'" [class.border-gray-200]="metodo !== 'ticket'">
+        <span class="flex items-center gap-2 font-bold"><app-icono nombre="ticket" [tam]="20"></app-icono> Ticket</span>
+        <span class="text-sm text-gray-500">Paga y sube tu comprobante</span>
+      </button>
+    </div>
+
+    <!-- Aviso del efectivo -->
+    @if (motivoSinEfectivo) {
+      <p class="text-sm rounded-xl bg-amber-50 text-amber-800 p-3 mb-5">
+        <b>Pago en efectivo:</b> {{ motivoSinEfectivo }}.
+        @if (limite && limite.habilitado === false) { Haz tu primera compra con tarjeta o ticket para desbloquearlo. }
+      </p>
+    } @else if (limite) {
+      <p class="text-sm rounded-xl bg-menta-50 text-menta-700 p-3 mb-5">{{ limite.mensaje }} (sube $100 por cada compra, hasta ${{ limite.maximo }}).</p>
+    }
+
+    <!-- Tarjeta (simulado) -->
+    @if (metodo === 'tarjeta') {
+      <form [formGroup]="tarjeta" class="grid md:grid-cols-2 gap-4" novalidate>
+        <div class="md:col-span-2">
+          <label class="label">Nombre en la tarjeta</label>
+          <input formControlName="nombre" class="input" [class.input-error]="invalido('nombre')" placeholder="Como aparece en la tarjeta">
+        </div>
+        <div class="md:col-span-2">
+          <label class="label">Número de tarjeta</label>
+          <input formControlName="numero" class="input" [class.input-error]="invalido('numero')" placeholder="0000 0000 0000 0000" maxlength="19" inputmode="numeric">
+          @if (invalido('numero')) { <p class="error-texto">16 dígitos</p> }
+        </div>
+        <div>
+          <label class="label">Vencimiento</label>
+          <input formControlName="vencimiento" class="input" [class.input-error]="invalido('vencimiento')" placeholder="MM/AA" maxlength="5">
+        </div>
+        <div>
+          <label class="label">CVV</label>
+          <input formControlName="cvv" type="password" class="input" [class.input-error]="invalido('cvv')" placeholder="123" maxlength="4" inputmode="numeric">
+        </div>
+        <p class="md:col-span-2 text-xs text-gray-500">Pago simulado para el proyecto: no se cobra nada real y no se guardan los datos de la tarjeta.</p>
+      </form>
+    }
+
+    @if (metodo === 'efectivo') {
+      <div class="rounded-xl bg-menta-50 p-4 text-sm">
+        Pagas <b>{{ resumen?.total | currency:'MXN':'symbol-narrow' }}</b> en efectivo cuando recojas tu pedido en la tienda.
+        Si no lo recoges, tu límite para pagar en efectivo baja.
+      </div>
+    }
+
+    @if (metodo === 'ticket') {
+      <div class="rounded-xl bg-rosa-50 p-4 text-sm space-y-2">
+        <p class="font-bold">1. Paga {{ resumen?.total | currency:'MXN':'symbol-narrow' }} por depósito o transferencia:</p>
+        <p>Banco: <b>Banco Ejemplo</b> · Cuenta: <b>0123 4567 8901</b> · A nombre de: <b>Dulce Nevado</b></p>
+        <p class="font-bold pt-2">2. Sube la foto o PDF de tu comprobante</p>
+        <input type="file" accept=".jpg,.jpeg,.png,.pdf" (change)="elegirArchivo($event)"
+               class="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-4 file:py-2 file:font-semibold">
+        <p class="text-xs text-gray-500">Puedes subirlo ahora o después desde "Mis pedidos". Preparamos tu pedido cuando verifiquemos el pago.</p>
+      </div>
+    }
+
+    <div class="mt-6 rounded-xl bg-[#F3F1EE] p-4 flex items-start justify-between gap-3 text-sm">
+      <p><b>Entrega</b><br>{{ textoEntrega }}</p>
+      <a routerLink="/checkout/entrega" class="enlace shrink-0">Cambiar</a>
+    </div>
+  </section>
+
+  <app-resumen-pedido [resumen]="resumen">
+    <button type="button" class="btn-rosa w-full mt-5 !py-3" [disabled]="!resumen || pagando" (click)="pagar()">
+      {{ pagando ? 'Procesando…' : (metodo === 'ticket' ? 'Confirmar pedido' : 'Pagar ' + (resumen?.total | currency:'MXN':'symbol-narrow')) }}
+    </button>
+  </app-resumen-pedido>
+</div>

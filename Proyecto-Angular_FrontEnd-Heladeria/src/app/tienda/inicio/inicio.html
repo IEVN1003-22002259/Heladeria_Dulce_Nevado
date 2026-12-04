@@ -1,0 +1,50 @@
+<section class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-5">
+  <div class="relative overflow-hidden rounded-3xl bg-rosa-100 p-8 md:p-10 min-h-[260px] flex flex-col justify-center">
+    <div class="absolute right-0 bottom-0 w-80 h-36 bg-menta-400 rounded-tl-[48px] hidden sm:block"></div>
+    <div class="relative">
+      <app-logo [tam]="88"></app-logo>
+      <p class="mt-5 text-lg">Hechos cada mañana con fruta y leche de verdad.</p>
+    </div>
+  </div>
+
+  <div class="rounded-3xl bg-menta-100 p-8 flex flex-col justify-center">
+    <span class="chip bg-rosa-100 text-rosa-700 self-start">Cupón de la semana</span>
+    <h2 class="text-2xl font-extrabold mt-3">2×1 en paletas de fruta</h2>
+    <p class="text-gray-600 mt-2">Usa el código <b>FRESA2X1</b> al pagar.</p>
+    <a [routerLink]="['/tienda/categoria', 'Paletas']" class="btn-rosa mt-5">Ver paletas</a>
+  </div>
+</section>
+
+<section class="mt-10">
+  <h2 class="text-2xl font-extrabold mb-5">Categorías</h2>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+    @for (categoria of categorias; track categoria.tipo; let i = $index) {
+      <a [routerLink]="['/tienda/categoria', categoria.tipo]" class="tarjeta p-3.5 hover:shadow-md transition group">
+        <app-icono-helado [tipo]="categoria.tipo" [indice]="i" [tam]="44" class="h-28"></app-icono-helado>
+        <h3 class="font-bold mt-3 group-hover:text-rosa-700">{{ nombreTipo(categoria.tipo) }}</h3>
+        <p class="text-sm text-gray-500">{{ categoria.descripcion }}</p>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="mt-10">
+  <div class="flex items-center justify-between mb-5">
+    <h2 class="text-2xl font-extrabold">Más vendidos</h2>
+    <a routerLink="/tienda/buscar" class="enlace text-sm">Ver todos</a>
+  </div>
+
+  @if (cargando) {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (n of [1, 2, 3, 4]; track n) { <div class="tarjeta h-80 animate-pulse bg-gray-100"></div> }
+    </div>
+  } @else {
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (producto of masVendidos; track producto.id_producto; let i = $index) {
+        <app-tarjeta-producto [producto]="producto" [indice]="i"></app-tarjeta-producto>
+      } @empty {
+        <p class="text-gray-500 col-span-full">Pronto tendremos helados disponibles.</p>
+      }
+    </div>
+  }
+</section>

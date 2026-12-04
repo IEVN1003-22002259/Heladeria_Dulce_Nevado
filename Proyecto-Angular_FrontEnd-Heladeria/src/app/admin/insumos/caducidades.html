@@ -1,0 +1,47 @@
+<div class="mb-4">
+  <h1 class="titulo">Caducidades</h1>
+  <p class="subtitulo">Lotes de ingredientes ordenados por fecha de vencimiento</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="flex flex-wrap gap-2 mb-5">
+  @for (opcion of filtros; track opcion.valor) {
+    <button type="button" class="filtro" [class.filtro-activo]="filtro === opcion.valor" (click)="elegir(opcion.valor)">{{ opcion.texto }}</button>
+  }
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar ingrediente o lote..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Ingrediente</th><th>Lote</th><th class="text-right">Cantidad</th><th>Caduca</th><th>Tiempo restante</th><th></th></tr></thead>
+    <tbody>
+      @for (lote of tabla.de(lotes); track lote.id_lote) {
+        <tr>
+          <td class="font-semibold">{{ lote.insumo }}</td>
+          <td>{{ lote.codigo_lote }}</td>
+          <td class="text-right">{{ lote.cantidad | number:'1.0-2' }} {{ lote.unidad }}</td>
+          <td>{{ lote.fecha_caducidad | date:'dd/MM/yyyy' }}</td>
+          <td [class.text-rosa-700]="lote.dias_restantes <= 7" [class.font-semibold]="lote.dias_restantes <= 7">{{ tiempoRestante(lote.dias_restantes) }}</td>
+          <td class="text-right">
+            @if (lote.dias_restantes < 0) {
+              <a routerLink="/admin/mermas" class="btn-peligro !py-2">Registrar merma</a>
+            } @else if (lote.dias_restantes <= 7) {
+              <span class="chip bg-rosa-100 text-rosa-700">Usar primero</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="6" class="text-center text-gray-500 py-10">No hay lotes en este rango 🎉</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>
+
+<p class="text-sm text-gray-600 mt-4 rounded-xl bg-menta-50 p-4">
+  <b>Regla PEPS:</b> primero en entrar, primero en salir. La producción usa automáticamente el lote que vence antes.
+  Si un lote vence, regístralo como merma.
+</p>

@@ -1,0 +1,86 @@
+<div class="mb-4">
+  <h1 class="titulo">Congeladores</h1>
+  <p class="subtitulo">Temperatura, ocupación y contenido de cada congelador</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+  @for (c of congeladores; track c.id_congelador) {
+    <div class="tarjeta p-5">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="text-lg font-bold">{{ c.nombre }}</h3>
+        <span [class]="(c.temperatura_ok ? 'Temperatura OK' : 'Revisar') | estadoColor">{{ c.temperatura_ok ? 'Temperatura OK' : 'Revisar' }}</span>
+      </div>
+      <p class="text-4xl font-extrabold mt-3" [class.text-rosa-700]="!c.temperatura_ok">
+        {{ c.temperatura_actual !== null ? c.temperatura_actual + ' °C' : '—' }}
+      </p>
+      <p class="text-sm text-gray-500 mt-1">Meta: {{ c.temperatura_meta }} °C o menos · Contiene: {{ c.contiene }}</p>
+
+      <div class="mt-4">
+        <div class="flex justify-between text-sm font-semibold mb-1"><span>Ocupación</span><span>{{ c.ocupacion }}%</span></div>
+        <div class="h-2.5 rounded-full bg-gray-100 overflow-hidden">
+          <div class="h-full rounded-full" [style.width.%]="c.ocupacion > 100 ? 100 : c.ocupacion"
+               [class.bg-menta-400]="c.ocupacion < 80" [class.bg-rosa-400]="c.ocupacion >= 80"></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1">{{ c.piezas }} de {{ c.capacidad_piezas }} piezas</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button type="button" class="btn-blanco !py-2" (click)="verContenido(c)">{{ viendo?.id_congelador === c.id_congelador ? 'Ocultar' : 'Ver contenido' }}</button>
+        <button type="button" class="btn-menta !py-2" (click)="abrirRegistro(c)"><app-icono nombre="termometro" [tam]="16"></app-icono> Registrar temperatura</button>
+      </div>
+
+      @if (registrando?.id_congelador === c.id_congelador) {
+        <form (ngSubmit)="guardarTemperatura()" class="flex gap-2 mt-3">
+          <input name="temp" type="number" step="0.5" [(ngModel)]="temperatura" class="input" placeholder="-18">
+          <button type="submit" class="btn-rosa">Guardar</button>
+        </form>
+      }
+
+      @if (viendo?.id_congelador === c.id_congelador) {
+        <ul class="mt-4 text-sm divide-y divide-gray-100 border-t border-gray-100">
+          @for (lote of contenido; track lote.codigo_lote) {
+            <li class="py-2 flex justify-between gap-2">
+              <span>{{ lote.producto }} <span class="text-gray-400">({{ lote.codigo_lote }})</span></span>
+              <span class="font-semibold">{{ lote.piezas }} pzs</span>
+            </li>
+          } @empty {
+            <li class="py-3 text-gray-500">Vacío</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>
+
+<div class="tarjeta p-6 mt-6">
+  <h2 class="text-xl font-bold mb-4">Bitácora de temperatura de hoy</h2>
+  <div class="rounded-xl border border-gray-100">
+    <app-tabla-buscar [tabla]="tablaBitacora" placeholder="Buscar hora o quién registró..."></app-tabla-buscar>
+    <div class="overflow-x-auto">
+    <table class="tabla">
+      <thead>
+        <tr><th>Hora</th>@for (c of congeladores; track c.id_congelador) { <th class="text-right">{{ c.nombre }}</th> }<th>Registró</th></tr>
+      </thead>
+      <tbody>
+        @for (fila of tablaBitacora.de(bitacora); track fila.hora) {
+          <tr>
+            <td class="font-semibold">{{ fila.hora }}</td>
+            @for (c of congeladores; track c.id_congelador) {
+              <td class="text-right" [class.text-rosa-700]="fila.temperaturas[c.id_congelador] > c.temperatura_meta"
+                  [class.font-bold]="fila.temperaturas[c.id_congelador] > c.temperatura_meta">
+                {{ fila.temperaturas[c.id_congelador] !== undefined ? fila.temperaturas[c.id_congelador] + ' °C' : '—' }}
+              </td>
+            }
+            <td>{{ fila.registro }}</td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="congeladores.length + 2" class="text-center text-gray-500 py-6">Sin registros hoy</td></tr>
+        }
+      </tbody>
+    </table>
+    </div>
+    <app-tabla-paginas [tabla]="tablaBitacora"></app-tabla-paginas>
+  </div>
+</div>

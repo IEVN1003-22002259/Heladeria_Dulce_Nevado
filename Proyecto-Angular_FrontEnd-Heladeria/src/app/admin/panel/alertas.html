@@ -1,0 +1,41 @@
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="titulo">Alertas</h1>
+    <p class="subtitulo">Todo lo que necesita atención hoy</p>
+  </div>
+  <div class="flex gap-2">
+    <button type="button" class="btn-blanco" (click)="mostrarVistas = !mostrarVistas">{{ mostrarVistas ? 'Ocultar vistas' : 'Mostrar vistas' }}</button>
+    <button type="button" class="btn-blanco" (click)="marcarVistas()"><app-icono nombre="check" [tam]="16"></app-icono> Marcar todas como vistas</button>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-5">
+  @for (opcion of filtros; track opcion.valor) {
+    <button type="button" class="filtro" [class.filtro-activo]="filtro === opcion.valor" (click)="filtro = opcion.valor">
+      {{ opcion.texto }} ({{ contar(opcion.valor) }})
+    </button>
+  }
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar alerta..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Tipo</th><th>Elemento</th><th>Módulo</th><th>Detalle</th><th>Acción</th></tr></thead>
+    <tbody>
+      @for (alerta of tabla.de(lista); track $index) {
+        <tr>
+          <td><span [class]="alerta.tipo | estadoColor">{{ alerta.tipo }}</span></td>
+          <td class="font-semibold">{{ alerta.elemento }}</td>
+          <td>{{ alerta.modulo }}</td>
+          <td [class.text-rosa-700]="alerta.urgente" [class.font-semibold]="alerta.urgente">{{ alerta.detalle }}</td>
+          <td><a [routerLink]="alerta.ruta" class="btn-blanco !py-2 whitespace-nowrap">{{ alerta.accion }}</a></td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-center text-gray-500 py-10">No hay alertas pendientes 🎉</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

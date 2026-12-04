@@ -1,0 +1,90 @@
+<div class="mb-4">
+  <h1 class="titulo">Ajuste de stock</h1>
+  <p class="subtitulo">Corrige la existencia cuando el conteo físico no coincide</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="grid xl:grid-cols-[1fr_1fr] gap-5 items-start">
+  <form (ngSubmit)="guardar()" class="tarjeta p-6 space-y-4">
+    <div>
+      <label class="label">Ingrediente o empaque</label>
+      <select name="insumo" [(ngModel)]="id_insumo" class="input">
+        <option [ngValue]="null" disabled>Selecciona</option>
+        <optgroup label="Ingredientes">
+          @for (i of insumos; track i.id_insumo) { @if (i.tipo === 'ingrediente') { <option [ngValue]="i.id_insumo">{{ i.nombre }}</option> } }
+        </optgroup>
+        <optgroup label="Empaques">
+          @for (i of insumos; track i.id_insumo) { @if (i.tipo === 'empaque') { <option [ngValue]="i.id_insumo">{{ i.nombre }}</option> } }
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="label">Existencia en sistema</label>
+        <input [value]="insumo ? (insumo.existencia | number:'1.0-3') + ' ' + insumo.unidad : '—'" readonly class="input !bg-gray-100">
+      </div>
+      <div>
+        <label class="label">Tipo de ajuste</label>
+        <select name="tipo" [(ngModel)]="tipo" class="input">
+          <option value="salida">Salida (restar)</option>
+          <option value="entrada">Entrada (sumar)</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">Cantidad {{ insumo ? '(' + insumo.unidad + ')' : '' }}</label>
+        <input name="cantidad" type="number" min="0" step="0.1" [(ngModel)]="cantidad" class="input">
+      </div>
+      <div>
+        <label class="label">Motivo</label>
+        <select name="motivo" [(ngModel)]="motivo" class="input">
+          @for (m of motivos; track m) { <option [value]="m">{{ m }}</option> }
+        </select>
+      </div>
+      @if (tipo === 'entrada' && insumo?.tipo === 'ingrediente') {
+        <div class="col-span-2">
+          <label class="label">Fecha de caducidad del lote (opcional)</label>
+          <input name="caducidad" type="date" [(ngModel)]="fecha_caducidad" class="input">
+        </div>
+      }
+    </div>
+
+    <div>
+      <label class="label">Comentario</label>
+      <textarea name="comentario" rows="2" [(ngModel)]="comentario" class="input" placeholder="Explica brevemente el ajuste"></textarea>
+    </div>
+
+    <div class="flex items-center justify-between rounded-xl bg-menta-50 p-4">
+      <span class="font-semibold">Nueva existencia</span>
+      <span class="text-2xl font-extrabold" [class.text-rosa-700]="nuevaExistencia < 0">{{ insumo ? (nuevaExistencia | number:'1.0-3') + ' ' + insumo.unidad : '—' }}</span>
+    </div>
+
+    <button type="submit" class="btn-rosa w-full" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar ajuste' }}</button>
+  </form>
+
+  <div class="tarjeta p-6">
+    <h2 class="text-xl font-bold mb-4">Últimos ajustes</h2>
+    <div class="rounded-xl border border-gray-100">
+      <app-tabla-buscar [tabla]="tablaAjustes" placeholder="Buscar insumo o motivo..."></app-tabla-buscar>
+      <div class="overflow-x-auto">
+      <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Insumo</th><th>Tipo</th><th class="text-right">Cantidad</th></tr></thead>
+        <tbody>
+          @for (ajuste of tablaAjustes.de(ajustes); track $index) {
+            <tr>
+              <td class="whitespace-nowrap">{{ ajuste.fecha | date:'dd/MM HH:mm' }}</td>
+              <td>{{ ajuste.insumo }}<span class="block text-xs text-gray-500">{{ ajuste.motivo }}</span></td>
+              <td><span class="chip" [class.bg-menta-100]="ajuste.tipo === 'Entrada'" [class.bg-rosa-100]="ajuste.tipo === 'Salida'">{{ ajuste.tipo }}</span></td>
+              <td class="text-right font-semibold whitespace-nowrap">{{ ajuste.cantidad > 0 ? '+' : '' }}{{ ajuste.cantidad | number:'1.0-3' }} {{ ajuste.unidad }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="text-center text-gray-500 py-6">Sin ajustes</td></tr>
+          }
+        </tbody>
+      </table>
+      </div>
+      <app-tabla-paginas [tabla]="tablaAjustes"></app-tabla-paginas>
+    </div>
+  </div>
+</div>

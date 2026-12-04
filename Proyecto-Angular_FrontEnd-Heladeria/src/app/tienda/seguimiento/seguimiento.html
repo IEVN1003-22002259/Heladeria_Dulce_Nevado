@@ -1,0 +1,77 @@
+@if (pedido) {
+  <a routerLink="/mis-pedidos" class="enlace text-sm inline-flex items-center gap-1 mb-4"><app-icono nombre="flecha-izq" [tam]="16"></app-icono> Mis pedidos</a>
+
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="titulo">Seguimiento de pedido</h1>
+      <p class="subtitulo">Pedido #{{ pedido.numero }} · {{ pedido.fecha | date:'dd/MM/yyyy · HH:mm' }}</p>
+    </div>
+    <span [class]="pedido.estado | estadoColor" class="!text-sm !px-4 !py-1.5">{{ pedido.estado }}</span>
+  </div>
+
+  @if (pedido.estado === 'Pendiente de pago') {
+    <div class="mb-6"><app-subir-comprobante [idPedido]="pedido.id_pedido" [rechazado]="pedido.estado_pago === 'Rechazado'" (subido)="cargar()"></app-subir-comprobante></div>
+  }
+  @if (pedido.estado === 'Pago por verificar') {
+    <p class="mb-6 rounded-xl bg-amber-50 text-amber-900 p-4 text-sm">Recibimos tu comprobante. Estamos verificando el pago; en cuanto se apruebe empezamos a preparar tu pedido.</p>
+  }
+  @if (pedido.estado === 'Cancelado' || pedido.estado === 'No recogido') {
+    <p class="mb-6 rounded-xl bg-rosa-50 text-rosa-700 p-4 text-sm font-semibold">Este pedido fue {{ pedido.estado === 'Cancelado' ? 'cancelado' : 'marcado como no recogido' }}.</p>
+  }
+
+  <!-- Barra de 4 pasos -->
+  <div class="tarjeta p-6 mb-6">
+    <ol class="grid grid-cols-4 gap-2">
+      @for (paso of pasos; track paso.estado; let i = $index) {
+        <li class="flex flex-col items-center text-center">
+          <div class="flex items-center w-full">
+            <span class="flex-1 h-1 rounded" [class.bg-menta-400]="i > 0 && i < pasoActual" [class.bg-gray-200]="!(i > 0 && i < pasoActual)" [class.invisible]="i === 0"></span>
+            <span class="w-10 h-10 rounded-full flex items-center justify-center font-bold"
+                  [class.bg-menta-400]="i < pasoActual - 1" [class.bg-rosa-400]="i === pasoActual - 1" [class.bg-gray-200]="i >= pasoActual">{{ i + 1 }}</span>
+            <span class="flex-1 h-1 rounded" [class.bg-menta-400]="i < pasoActual - 1" [class.bg-gray-200]="i >= pasoActual - 1" [class.invisible]="i === 3"></span>
+          </div>
+          <p class="text-sm font-semibold mt-2">{{ paso.texto }}</p>
+          <p class="text-xs text-gray-500">{{ paso.hora ? (paso.hora | date:'HH:mm') : '—' }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="tarjeta p-6">
+      <h2 class="text-xl font-bold mb-4">Historial del pedido</h2>
+      <ul class="space-y-3">
+        @for (registro of pedido.historial; track $index) {
+          <li class="flex gap-4 text-sm"><span class="font-bold w-12">{{ registro.fecha | date:'HH:mm' }}</span><span>{{ registro.estado }}</span></li>
+        }
+      </ul>
+    </div>
+
+    <div class="space-y-6">
+      <div class="tarjeta p-6">
+        <h2 class="text-xl font-bold mb-3">Entrega</h2>
+        <p class="text-sm">{{ pedido.tipo_entrega === 'domicilio' ? pedido.calle + ', ' + pedido.colonia : 'Recoger en tienda' }}</p>
+        <p class="text-sm text-gray-500 mt-1">{{ pedido.productos ?? pedido.detalle?.length }} productos · {{ pedido.total | currency:'MXN':'symbol-narrow' }}</p>
+        <ul class="mt-3 text-sm space-y-1">
+          @for (linea of pedido.detalle; track linea.id_producto) { <li>{{ linea.cantidad }} × {{ linea.nombre }}</li> }
+        </ul>
+      </div>
+
+      @if (pedido.tipo_entrega === 'domicilio' && pedido.repartidor) {
+        <div class="rounded-2xl bg-menta-100 p-6 flex items-center gap-4">
+          <span class="w-12 h-12 rounded-full bg-white flex items-center justify-center font-bold">{{ pedido.repartidor.charAt(0) }}</span>
+          <div class="flex-1"><p class="text-xs text-gray-600">Tu repartidor</p><p class="font-bold">{{ pedido.repartidor }}</p></div>
+          <app-icono nombre="camion" [tam]="24"></app-icono>
+        </div>
+      }
+
+      <div class="flex flex-wrap gap-3">
+        @if (puedeCancelar) { <button type="button" class="btn-peligro" (click)="cancelar()">Cancelar pedido</button> }
+        <button type="button" class="btn-blanco" (click)="cargar()">Actualizar</button>
+      </div>
+      <p class="text-sm text-gray-500">¿Problema con tu pedido? Llámanos al 5555-0000.</p>
+    </div>
+  </div>
+} @else {
+  <div class="tarjeta h-80 animate-pulse bg-gray-100"></div>
+}

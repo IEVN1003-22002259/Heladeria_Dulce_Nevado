@@ -1,0 +1,74 @@
+<app-pasos-compra [actual]="2"></app-pasos-compra>
+
+<div class="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 items-start">
+  <form [formGroup]="formulario" (ngSubmit)="continuar()" class="tarjeta p-6" novalidate>
+    <h1 class="titulo mb-5">¿Cómo quieres recibirlo?</h1>
+
+    <div class="grid sm:grid-cols-2 gap-3 mb-6">
+      <button type="button" (click)="elegir('domicilio')" class="text-left rounded-2xl border-2 p-4 transition"
+              [class.border-rosa-400]="esDomicilio" [class.bg-rosa-50]="esDomicilio" [class.border-gray-200]="!esDomicilio">
+        <span class="flex items-center gap-2 font-bold"><app-icono nombre="camion" [tam]="20"></app-icono> Entrega a domicilio</span>
+        <span class="text-sm text-gray-500">40–60 min · $20.00</span>
+      </button>
+      <button type="button" (click)="elegir('recoger')" class="text-left rounded-2xl border-2 p-4 transition"
+              [class.border-rosa-400]="!esDomicilio" [class.bg-rosa-50]="!esDomicilio" [class.border-gray-200]="esDomicilio">
+        <span class="flex items-center gap-2 font-bold"><app-icono nombre="tienda" [tam]="20"></app-icono> Recoger en tienda</span>
+        <span class="text-sm text-gray-500">Listo en 15 min · gratis</span>
+      </button>
+    </div>
+
+    <h2 class="font-bold text-lg mb-3">{{ esDomicilio ? 'Dirección de entrega' : '¿Quién recoge?' }}</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="label">Nombre de quien recibe</label>
+        <input formControlName="nombre_recibe" class="input" [class.input-error]="invalido('nombre_recibe')">
+      </div>
+      <div>
+        <label class="label">Teléfono</label>
+        <input formControlName="telefono" class="input" [class.input-error]="invalido('telefono')">
+      </div>
+
+      @if (esDomicilio) {
+        <div>
+          <label class="label">Calle y número</label>
+          <input formControlName="calle" class="input" [class.input-error]="invalido('calle')" placeholder="Calle 5, casa 12">
+        </div>
+        <div>
+          <label class="label">Colonia / zona</label>
+          <input formControlName="colonia" class="input" [class.input-error]="invalido('colonia')" placeholder="Centro">
+        </div>
+        <div class="md:col-span-2">
+          <label class="label">Referencias</label>
+          <input formControlName="referencias" class="input" placeholder="Portón verde, frente al parque">
+        </div>
+        <div>
+          <label class="label">Horario</label>
+          <select formControlName="horario" class="input">
+            <option>Lo antes posible</option>
+            <option>En 1 hora</option>
+            <option>En 2 horas</option>
+            <option>Por la tarde</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Instrucciones</label>
+          <input formControlName="instrucciones" class="input" placeholder="Tocar el timbre">
+        </div>
+        <label class="md:col-span-2 flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" formControlName="guardar_direccion" class="rounded accent-rosa-500"> Guardar esta dirección en mi perfil
+        </label>
+      }
+    </div>
+
+    <p class="text-sm text-gray-500 mt-4">Si eliges Recoger en tienda, solo se pide nombre y teléfono.</p>
+
+    <div class="flex flex-wrap justify-between gap-3 mt-6">
+      <a routerLink="/carrito" class="btn-blanco"><app-icono nombre="flecha-izq" [tam]="16"></app-icono> Volver al carrito</a>
+      <button type="submit" class="btn-rosa lg:hidden">Continuar al pago</button>
+    </div>
+  </form>
+
+  <app-resumen-pedido [resumen]="resumen">
+    <button type="button" class="btn-rosa w-full mt-5 !py-3" (click)="continuar()">Continuar al pago</button>
+  </app-resumen-pedido>
+</div>

@@ -1,0 +1,70 @@
+<h1 class="titulo mb-6">Mi perfil</h1>
+
+<div class="grid lg:grid-cols-[260px_1fr] gap-6 items-start">
+
+  <!-- Tarjeta del usuario -->
+  <div class="tarjeta p-6 text-center">
+    <div class="w-24 h-24 rounded-full bg-rosa-100 mx-auto flex items-center justify-center text-3xl font-extrabold">{{ sesion.iniciales }}</div>
+    <h2 class="text-xl font-bold mt-3">{{ sesion.usuario?.nombre }} {{ sesion.usuario?.apellido }}</h2>
+    <p class="text-sm text-gray-500 break-all">{{ sesion.usuario?.correo }}</p>
+    <span class="mt-3 inline-block" [class]="'Activo' | estadoColor">{{ sesion.nombreRol }}</span>
+    <button type="button" class="btn-blanco w-full mt-5" (click)="cambiandoPassword = !cambiandoPassword">Cambiar contraseña</button>
+    <button type="button" class="btn-peligro w-full mt-3" (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+
+  <div class="space-y-6">
+    <!-- Datos personales -->
+    <form [formGroup]="formulario" (ngSubmit)="guardar()" class="tarjeta p-6" novalidate>
+      <h2 class="text-xl font-bold mb-5">Datos personales</h2>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div><label class="label">Nombre</label><input formControlName="nombre" class="input"></div>
+        <div><label class="label">Apellido</label><input formControlName="apellido" class="input"></div>
+        <div><label class="label">Correo</label><input type="email" formControlName="correo" class="input"></div>
+        <div><label class="label">Teléfono</label><input formControlName="telefono" class="input"></div>
+        <div class="md:col-span-2"><label class="label">Dirección principal</label><input formControlName="direccion" class="input" placeholder="Calle, número, colonia"></div>
+      </div>
+      <div class="flex flex-wrap gap-3 mt-5">
+        <button type="submit" class="btn-rosa" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar cambios' }}</button>
+        <button type="button" class="btn-blanco" (click)="cambiandoPassword = !cambiandoPassword">Cambiar contraseña</button>
+      </div>
+    </form>
+
+    @if (cambiandoPassword) {
+      <form [formGroup]="formPassword" (ngSubmit)="cambiarPassword()" class="tarjeta p-6" novalidate>
+        <h2 class="text-xl font-bold mb-5">Cambiar contraseña</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div><label class="label">Contraseña actual</label><input type="password" formControlName="actual" class="input"></div>
+          <div>
+            <label class="label">Nueva contraseña</label><input type="password" formControlName="nueva" class="input" placeholder="Mínimo 8 caracteres">
+            @if (formPassword.get('nueva')?.touched && formPassword.get('nueva')?.invalid) { <p class="error-texto">Mínimo 8 caracteres</p> }
+          </div>
+        </div>
+        <button type="submit" class="btn-menta mt-5">Guardar contraseña</button>
+      </form>
+    }
+
+    <!-- Rol y permisos
+    <div class="tarjeta p-6">
+      <h2 class="text-xl font-bold mb-4">Rol y permisos</h2>
+      <div class="overflow-x-auto rounded-xl border border-gray-100">
+        <table class="tabla">
+          <thead>
+            <tr><th>Permiso</th><th class="text-center">Admin</th><th class="text-center">Empleado</th><th class="text-center">Cliente</th></tr>
+          </thead>
+          <tbody>
+            @for (fila of permisos; track fila.permiso) {
+              <tr>
+                <td>{{ fila.permiso }}</td>
+                <td class="text-center font-bold" [class.text-menta-700]="fila.admin">{{ fila.admin ? '✓' : '—' }}</td>
+                <td class="text-center font-bold" [class.text-menta-700]="fila.empleado">{{ fila.empleado ? '✓' : '—' }}</td>
+                <td class="text-center font-bold" [class.text-menta-700]="fila.cliente">{{ fila.cliente ? '✓' : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    -->
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<div class="print:hidden"><app-pasos-compra [actual]="4"></app-pasos-compra></div>
+
+@if (pedido) {
+  <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
+    <section class="tarjeta p-8 text-center print:hidden">
+      <div class="w-20 h-20 mx-auto rounded-full flex items-center justify-center"
+           [class.bg-menta-400]="pedido.estado !== 'Pendiente de pago'" [class.bg-amber-200]="pedido.estado === 'Pendiente de pago'">
+        <app-icono [nombre]="pedido.estado === 'Pendiente de pago' ? 'ticket' : 'check'" [tam]="36" [grosor]="2.5"></app-icono>
+      </div>
+
+      @if (pedido.estado === 'Pendiente de pago') {
+        <h1 class="text-3xl font-extrabold mt-5">¡Pedido registrado!</h1>
+        <p class="text-gray-600 mt-2">Tu pedido <b>#{{ pedido.numero }}</b> está apartado. Solo falta tu comprobante de pago.</p>
+        <div class="text-left mt-6">
+          <app-subir-comprobante [idPedido]="pedido.id_pedido" (subido)="cargar()"></app-subir-comprobante>
+        </div>
+      } @else if (pedido.estado === 'Pago por verificar') {
+        <h1 class="text-3xl font-extrabold mt-5">¡Comprobante recibido!</h1>
+        <p class="text-gray-600 mt-2">Tu pedido <b>#{{ pedido.numero }}</b> se preparará en cuanto verifiquemos tu pago.</p>
+      } @else {
+        <h1 class="text-3xl font-extrabold mt-5">¡Pedido confirmado!</h1>
+        <p class="text-gray-600 mt-2">Gracias, {{ pedido.nombre_recibe }}. Tu pedido <b>#{{ pedido.numero }}</b> ya está en la heladería.</p>
+      }
+
+      <div class="grid sm:grid-cols-3 gap-3 mt-8">
+        <div class="rounded-xl bg-rosa-50 p-4">
+          <p class="text-xs text-gray-500">{{ pedido.estado_pago === 'Pagado' ? 'Total pagado' : 'Total a pagar' }}</p>
+          <p class="text-xl font-extrabold">{{ pedido.total | currency:'MXN':'symbol-narrow' }}</p>
+        </div>
+        <div class="rounded-xl bg-menta-50 p-4">
+          <p class="text-xs text-gray-500">{{ pedido.tipo_entrega === 'domicilio' ? 'Entrega estimada' : 'Listo para recoger' }}</p>
+          <p class="text-xl font-extrabold">{{ pedido.tipo_entrega === 'domicilio' ? '40–60 min' : '15 min' }}</p>
+        </div>
+        <div class="rounded-xl bg-[#F3F1EE] p-4">
+          <p class="text-xs text-gray-500">Método</p>
+          <p class="text-xl font-extrabold">{{ nombresMetodo[pedido.metodo_pago] }}</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3 mt-8">
+        <a [routerLink]="['/mis-pedidos', pedido.id_pedido]" class="btn-rosa">Seguir mi pedido</a>
+        <button type="button" class="btn-blanco" (click)="descargarTicket()">Descargar ticket</button>
+        <a routerLink="/tienda" class="btn-blanco">Volver a la tienda</a>
+      </div>
+    </section>
+
+    <!-- Ticket (es lo que se imprime) -->
+    <aside class="tarjeta p-6 font-mono text-sm">
+      <p class="text-center font-bold text-base">DULCE NEVADO</p>
+      <p class="text-center">Ticket #{{ pedido.numero }}</p>
+      <p class="text-center text-gray-500">{{ pedido.fecha | date:'dd/MM/yyyy · HH:mm' }}</p>
+      <hr class="my-3 border-dashed">
+      @for (linea of pedido.detalle; track linea.id_producto) {
+        <div class="flex justify-between gap-2"><span>{{ linea.cantidad }} × {{ linea.nombre }}</span><span>{{ linea.subtotal | currency:'MXN':'symbol-narrow' }}</span></div>
+      }
+      <hr class="my-3 border-dashed">
+      <div class="flex justify-between"><span>Subtotal</span><span>{{ pedido.subtotal | currency:'MXN':'symbol-narrow' }}</span></div>
+      @if (pedido.descuento) { <div class="flex justify-between"><span>Cupón {{ pedido.cupon }}</span><span>-{{ pedido.descuento | currency:'MXN':'symbol-narrow' }}</span></div> }
+      @if (pedido.envio) { <div class="flex justify-between"><span>Envío</span><span>{{ pedido.envio | currency:'MXN':'symbol-narrow' }}</span></div> }
+      <div class="flex justify-between font-bold text-base mt-2"><span>TOTAL</span><span>{{ pedido.total | currency:'MXN':'symbol-narrow' }}</span></div>
+      <hr class="my-3 border-dashed">
+      <p class="text-center text-gray-500">¡Gracias por tu compra!</p>
+    </aside>
+  </div>
+} @else {
+  <div class="tarjeta h-80 animate-pulse bg-gray-100"></div>
+}

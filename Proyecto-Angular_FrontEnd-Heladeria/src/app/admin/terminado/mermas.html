@@ -1,0 +1,110 @@
+<div class="mb-4">
+  <h1 class="titulo">Control de mermas y caducidades</h1>
+  <p class="subtitulo">Lo que se pierde se descuenta del inventario y se registra su costo</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+  <form (ngSubmit)="registrar()" class="tarjeta p-6">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="label">Tipo</label>
+        <select name="tipo" [(ngModel)]="tipo" (ngModelChange)="cambiarTipo()" class="input">
+          <option value="Producto terminado">Producto terminado</option>
+          <option value="Insumo">Insumo (ingrediente o empaque)</option>
+        </select>
+      </div>
+      <div>
+        <label class="label">{{ tipo === 'Insumo' ? 'Insumo' : 'Producto' }}</label>
+        <select name="item" [(ngModel)]="id_item" (ngModelChange)="id_lote_producto = null" class="input">
+          <option [ngValue]="null" disabled>Selecciona</option>
+          @if (tipo === 'Insumo') {
+            @for (i of insumos; track i.id_insumo) { <option [ngValue]="i.id_insumo">{{ i.nombre }}</option> }
+          } @else {
+            @for (p of productos; track p.id_producto) { <option [ngValue]="p.id_producto">{{ p.nombre }}</option> }
+          }
+        </select>
+      </div>
+      @if (tipo === 'Producto terminado') {
+        <div class="md:col-span-2">
+          <label class="label">Lote (opcional: si no eliges, se toma el que vence primero)</label>
+          <select name="lote" [(ngModel)]="id_lote_producto" class="input">
+            <option [ngValue]="null">El que vence primero</option>
+            @for (l of lotesDelProducto; track l.id_lote_producto) {
+              <option [ngValue]="l.id_lote_producto">{{ l.codigo_lote }} · {{ l.piezas }} pzs · {{ l.estado }} ({{ l.fecha_caducidad | date:'dd/MM' }})</option>
+            }
+          </select>
+        </div>
+      }
+      <div>
+        <label class="label">Cantidad {{ unidad ? '(' + unidad + ')' : '' }}</label>
+        <input name="cantidad" type="number" min="0" step="any" [(ngModel)]="cantidad" class="input" placeholder="Cantidad">
+      </div>
+      <div>
+        <label class="label">Motivo</label>
+        <select name="motivo" [(ngModel)]="motivo" class="input">
+          <option value="" disabled>Selecciona un motivo</option>
+          @for (m of motivos; track m) { <option [value]="m">{{ m }}</option> }
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="label">Observaciones</label>
+        <input name="obs" [(ngModel)]="observaciones" class="input">
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3 mt-5">
+      <p class="text-sm">Costo perdido aprox.: <b>{{ costoEstimado | currency:'MXN':'symbol-narrow' }}</b></p>
+      <button type="submit" class="btn-rosa" [disabled]="guardando">{{ guardando ? 'Registrando…' : 'Registrar merma' }}</button>
+    </div>
+  </form>
+
+  <aside class="space-y-4">
+    <div class="rounded-2xl bg-rosa-100 p-5">
+      <p class="text-sm font-semibold">Mermas del mes</p>
+      <p class="text-3xl font-extrabold">{{ (resumen?.costo_mes ?? 0) | currency:'MXN':'symbol-narrow' }}</p>
+      <p class="text-xs text-gray-600">{{ resumen?.porcentaje_produccion ?? 0 | number:'1.0-1' }}% del costo de producción</p>
+    </div>
+    <div class="rounded-2xl bg-menta-100 p-5">
+      <p class="text-sm font-semibold">Motivo principal</p>
+      <p class="text-2xl font-extrabold">{{ resumen?.motivo_principal ?? '—' }}</p>
+      <p class="text-xs text-gray-600">{{ resumen?.porcentaje_motivo ?? 0 }}% de las mermas</p>
+    </div>
+    <div class="rounded-2xl bg-rosa-100 p-5">
+      <p class="text-sm font-semibold">Producto con más merma</p>
+      <p class="text-2xl font-extrabold">{{ resumen?.producto_mas_merma ?? '—' }}</p>
+      <p class="text-xs text-gray-600">{{ resumen?.piezas_producto_mas_merma ?? 0 }} piezas</p>
+    </div>
+  </aside>
+</div>
+
+<div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-5 mt-5 items-start">
+  <div class="tarjeta min-w-0">
+    <h2 class="text-xl font-bold p-5 pb-0">Registro histórico</h2>
+    <app-tabla-buscar [tabla]="tablaMermas" placeholder="Buscar producto, tipo o motivo..."></app-tabla-buscar>
+    <div class="overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th class="text-right">Cantidad</th><th>Motivo</th><th class="text-right">Costo perdido</th></tr></thead>
+      <tbody>
+        @for (m of tablaMermas.de(mermas); track m.id_merma) {
+          <tr>
+            <td class="whitespace-nowrap">{{ m.fecha | date:'dd/MM HH:mm' }}</td>
+            <td>{{ m.tipo }}</td>
+            <td class="font-semibold">{{ m.item }}</td>
+            <td class="text-right">{{ m.cantidad | number:'1.0-2' }} {{ m.unidad === 'pieza' ? '' : m.unidad }}</td>
+            <td>{{ m.motivo }}</td>
+            <td class="text-right font-semibold">{{ m.costo_perdido | currency:'MXN':'symbol-narrow' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="text-center text-gray-500 py-6">Sin mermas registradas</td></tr>
+        }
+      </tbody>
+    </table>
+    </div>
+    <app-tabla-paginas [tabla]="tablaMermas"></app-tabla-paginas>
+  </div>
+  <div class="tarjeta p-5">
+    <h3 class="font-bold">Mermas del mes por motivo</h3>
+    <app-grafica [opciones]="graficaMotivos" alto="260px"></app-grafica>
+  </div>
+</div>

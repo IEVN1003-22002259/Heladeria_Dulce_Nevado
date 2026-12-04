@@ -1,0 +1,65 @@
+<a routerLink="/admin/recetas" class="enlace text-sm inline-flex items-center gap-1 mb-5"><app-icono nombre="flecha-izq" [tam]="16"></app-icono> Volver a recetas</a>
+
+@if (receta && receta.costos) {
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="titulo">Lote de {{ receta.rinde_piezas }} {{ receta.nombre.toLowerCase() }}</h1>
+      <p class="subtitulo">{{ receta.tipo }} · rinde {{ receta.rinde_piezas }} piezas · tiempo {{ receta.tiempo_horas }} h de congelado</p>
+    </div>
+  </div>
+
+  <div class="grid xl:grid-cols-[minmax(0,1fr)_320px] gap-5 items-start">
+    <div class="space-y-5">
+      <div class="tarjeta overflow-x-auto">
+        <table class="tabla">
+          <thead><tr><th>Concepto</th><th class="text-right">Cantidad</th><th>Unidad</th><th class="text-right">Costo unit.</th><th class="text-right">Costo</th></tr></thead>
+          <tbody>
+            @for (c of receta.costos.conceptos; track $index) {
+              <tr>
+                <td>{{ c.concepto }} @if (c.tipo === 'empaque') { <span class="chip bg-menta-100 text-menta-700 ml-1">empaque</span> }</td>
+                <td class="text-right">{{ c.cantidad | number:'1.0-3' }}</td>
+                <td>{{ c.unidad }}</td>
+                <td class="text-right">{{ c.costo_unitario | currency:'MXN':'symbol-narrow':'1.2-2' }}</td>
+                <td class="text-right font-semibold">{{ c.costo | currency:'MXN':'symbol-narrow' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tarjeta p-6">
+        <h2 class="text-xl font-bold mb-3">Preparación</h2>
+        <ol class="space-y-2">
+          @for (paso of receta.pasos; track $index) { <li>{{ paso }}</li> }
+        </ol>
+      </div>
+    </div>
+
+    <aside class="space-y-5">
+      <div class="rounded-2xl bg-menta-100 p-6 space-y-3">
+        <div><p class="text-sm">Costo total del lote</p><p class="text-2xl font-extrabold">{{ receta.costos.costo_total | currency:'MXN':'symbol-narrow' }}</p></div>
+        <div><p class="text-sm">Costo unitario por pieza</p><p class="text-2xl font-extrabold">{{ receta.costos.costo_pieza | currency:'MXN':'symbol-narrow' }}</p></div>
+        <div><p class="text-sm">Precio de venta</p><p class="text-2xl font-extrabold">{{ receta.costos.precio_venta | currency:'MXN':'symbol-narrow' }}</p></div>
+        <div><p class="text-sm">Margen por pieza</p>
+          <p class="text-2xl font-extrabold" [class.text-rosa-700]="receta.costos.margen_pieza < 0">
+            {{ receta.costos.margen_pieza | currency:'MXN':'symbol-narrow' }} ({{ receta.costos.margen_porcentaje | number:'1.0-0' }}%)
+          </p>
+        </div>
+        <div class="pt-2 space-y-2">
+          <a routerLink="/admin/produccion/nueva" [queryParams]="{ receta: receta.id_receta }" class="btn-rosa w-full">Producir este lote</a>
+          @if (sesion.esAdmin) {
+            <a [routerLink]="['/admin/recetas/editar', receta.id_receta]" class="btn-blanco w-full">Editar receta</a>
+            <button type="button" class="btn-peligro w-full" (click)="eliminar()">Eliminar</button>
+          }
+        </div>
+      </div>
+
+      <div class="tarjeta p-5">
+        <h3 class="font-bold">¿En qué se va el costo?</h3>
+        <app-grafica [opciones]="graficaCostos" alto="240px"></app-grafica>
+      </div>
+    </aside>
+  </div>
+} @else {
+  <div class="h-96 rounded-2xl bg-gray-100 animate-pulse"></div>
+}

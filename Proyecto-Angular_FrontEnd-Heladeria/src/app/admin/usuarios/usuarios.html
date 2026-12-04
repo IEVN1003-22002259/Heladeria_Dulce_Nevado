@@ -1,0 +1,90 @@
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="titulo">Usuarios</h1>
+    <p class="subtitulo">Cuentas de administradores, empleados y clientes</p>
+  </div>
+  <button type="button" class="btn-rosa" (click)="nuevo()"><app-icono nombre="mas" [tam]="16"></app-icono> Nuevo
+    usuario</button>
+</div>
+
+@if (mostrarFormulario) {
+<form [formGroup]="formulario" (ngSubmit)="guardar()" class="tarjeta p-6 mb-6" novalidate>
+  <h2 class="text-xl font-bold mb-4">{{ editandoId ? 'Editar usuario' : 'Nuevo usuario' }}</h2>
+  <div class="grid md:grid-cols-3 gap-4">
+    <div><label class="label">Nombre</label><input formControlName="nombre" class="input"></div>
+    <div><label class="label">Apellido</label><input formControlName="apellido" class="input"></div>
+    <div><label class="label">Correo</label><input type="email" formControlName="correo" class="input"></div>
+    <div><label class="label">Teléfono</label><input formControlName="telefono" class="input"></div>
+    <div>
+      <label class="label">Rol</label>
+      <select formControlName="rol" class="input">
+        <option value="admin">Administrador</option>
+        <option value="empleado">Empleado</option>
+        <option value="cliente">Cliente</option>
+      </select>
+    </div>
+    <div>
+      <label class="label">{{ editandoId ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
+      <input type="password" formControlName="password" class="input" placeholder="Mínimo 8 caracteres">
+      @if (formulario.get('password')?.touched && formulario.get('password')?.invalid) { <p class="error-texto">Mínimo 8
+        caracteres</p> }
+    </div>
+    @if (editandoId) {
+    <label class="flex items-center gap-2 text-sm cursor-pointer">
+      <input type="checkbox" formControlName="activo" class="rounded accent-rosa-500"> Cuenta activa
+    </label>
+    }
+  </div>
+  <div class="flex gap-3 mt-5">
+    <button type="submit" class="btn-rosa">Guardar</button>
+    <button type="button" class="btn-blanco" (click)="mostrarFormulario = false">Cancelar</button>
+  </div>
+</form>
+}
+
+<div class="flex flex-wrap gap-2 mb-5">
+  @for (r of roles; track r.valor) {
+  <button type="button" class="filtro" [class.filtro-activo]="rol === r.valor" (click)="filtrar(r.valor)">{{ r.texto
+    }}</button>
+  }
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar nombre, correo o teléfono..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Correo</th>
+        <th>Teléfono</th>
+        <th>Rol</th>
+        <th>Estado</th>
+        <th>Alta</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (u of tabla.de(usuarios); track u.id_usuario) {
+      <tr>
+        <td class="font-semibold">{{ u.nombre }} {{ u.apellido }}</td>
+        <td>{{ u.correo }}</td>
+        <td>{{ u.telefono || '—' }}</td>
+        <td><span class="chip" [class.bg-rosa-100]="u.rol === 'admin'" [class.bg-menta-100]="u.rol === 'empleado'"
+            [class.bg-gray-100]="u.rol === 'cliente'">{{ nombresRol[u.rol] }}</span></td>
+        <td><span [class]="(u.activo ? 'Activo' : 'Inactivo') | estadoColor">{{ u.activo ? 'Activo' : 'Inactivo'
+            }}</span></td>
+        <td>{{ u.fecha_registro | date:'dd/MM/yyyy' }}</td>
+        <td class="text-right whitespace-nowrap space-x-1">
+          <button type="button" class="btn-blanco !py-2 !px-3" (click)="editar(u)" title="Editar"><app-icono
+              nombre="lapiz" [tam]="15"></app-icono></button>
+          <button type="button" class="btn-peligro !py-2 !px-3" (click)="eliminar(u)" title="Eliminar"><app-icono
+              nombre="basura" [tam]="15"></app-icono></button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

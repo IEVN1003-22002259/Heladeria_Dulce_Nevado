@@ -1,0 +1,87 @@
+<section class="rounded-3xl bg-rosa-100 p-8 md:p-10 mb-8">
+  <h1 class="titulo">¿Qué se te antoja hoy?</h1>
+  <form (ngSubmit)="buscar()" class="mt-5 flex gap-2 max-w-2xl">
+    <label class="relative flex-1">
+      <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"><app-icono nombre="buscar" [tam]="18"></app-icono></span>
+      <input type="search" name="texto" [(ngModel)]="texto" placeholder="Busca por sabor o tipo" class="input !bg-white !py-3.5 pl-11">
+    </label>
+    <button type="submit" class="btn-rosa !px-6">Buscar</button>
+  </form>
+  <p class="text-sm mt-4 flex flex-wrap items-center gap-2">
+    Búsquedas populares:
+    @for (palabra of populares; track palabra) {
+      <button type="button" class="chip bg-white hover:bg-rosa-50" (click)="buscar(palabra)">{{ palabra }}</button>
+    }
+  </p>
+</section>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <p class="font-semibold">{{ productos.length }} resultados @if (q) { <span class="text-gray-500 font-normal">para “{{ q }}”</span> }</p>
+  <div class="flex flex-wrap gap-2">
+    @for (opcion of ['', 'Paletas', 'Bolis', 'Troles', 'Barquillos', 'Sándwiches']; track opcion) {
+      <button type="button" class="filtro !py-2" [class.filtro-activo]="tipo === opcion" (click)="filtrarTipo(opcion)">{{ opcion || 'Todos' }}</button>
+    }
+  </div>
+</div>
+
+@if (cargando) {
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    @for (n of [1, 2, 3, 4]; track n) { <div class="tarjeta h-80 animate-pulse bg-gray-100"></div> }
+  </div>
+} @else {
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    @for (producto of productos; track producto.id_producto; let i = $index) {
+      <app-tarjeta-producto [producto]="producto" [indice]="i"></app-tarjeta-producto>
+    }
+  </div>
+}
+
+<section class="tarjeta p-6 mt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+  <div>
+    <h2 class="text-xl font-bold">¿No encuentras tu sabor?</h2>
+    <p class="text-gray-500">Sugiérenos uno nuevo y lo probamos en la próxima producción.</p>
+  </div>
+  <button type="button" class="btn-menta" (click)="sugerirSabor()">Sugerir sabor</button>
+</section>
+
+<!-- Ventana para sugerir un sabor -->
+@if (verSugerencia) {
+  <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 sm:p-4" (click)="cerrarSugerencia()" (keydown.escape)="cerrarSugerencia()">
+    <form class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-xl p-6" role="dialog" aria-modal="true" aria-labelledby="titulo-sugerencia"
+          (click)="$event.stopPropagation()" (ngSubmit)="enviarSugerencia()">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 id="titulo-sugerencia" class="text-xl font-extrabold">Sugiere un sabor 🍦</h2>
+          <p class="text-sm text-gray-500">Lo revisamos para la próxima producción.</p>
+        </div>
+        <button type="button" class="p-2 -m-2 rounded-full hover:bg-gray-100" (click)="cerrarSugerencia()" aria-label="Cerrar">
+          <app-icono nombre="x" [tam]="20"></app-icono>
+        </button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="label" for="sabor-sugerido">¿Qué sabor te gustaría?</label>
+          <input id="sabor-sugerido" name="sabor" [(ngModel)]="sugerencia.sabor" maxlength="60" class="input" [class.input-error]="errorSabor"
+                 placeholder="Ej. Mango con chile" autofocus>
+          @if (errorSabor) { <p class="error-texto">{{ errorSabor }}</p> }
+        </div>
+        <div>
+          <label class="label" for="tipo-sugerido">¿En qué presentación?</label>
+          <select id="tipo-sugerido" name="tipo_producto" [(ngModel)]="sugerencia.tipo_producto" class="input">
+            <option value="">Me da igual</option>
+            @for (t of tipos; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+        <div>
+          <label class="label" for="comentario-sugerido">Comentario (opcional)</label>
+          <textarea id="comentario-sugerido" name="comentario" [(ngModel)]="sugerencia.comentario" maxlength="300" rows="3" class="input"
+                    placeholder="Cuéntanos cómo te lo imaginas"></textarea>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button type="button" class="btn-blanco flex-1" (click)="cerrarSugerencia()">Cancelar</button>
+        <button type="submit" class="btn-menta flex-1" [disabled]="enviando">{{ enviando ? 'Enviando…' : 'Enviar sugerencia' }}</button>
+      </div>
+    </form>
+  </div>
+}

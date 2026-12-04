@@ -1,0 +1,59 @@
+<div class="mb-4">
+  <h1 class="titulo">Calculadora de costo</h1>
+  <p class="subtitulo">Simula cuánto cuesta producir y a qué precio vender</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
+  <div class="tarjeta p-6 space-y-5">
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="md:col-span-2">
+        <label class="label">Receta base</label>
+        <select [(ngModel)]="id_receta" (ngModelChange)="cambiarReceta()" class="input">
+          @for (r of recetas; track r.id_receta) { <option [ngValue]="r.id_receta">{{ r.nombre }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="label">Piezas a producir</label>
+        <input type="number" min="1" [(ngModel)]="piezas" (change)="calcular()" class="input">
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-bold mb-3">Ajusta precios de insumos</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        @for (p of precios; track p.clave) {
+          <div>
+            <label class="label">{{ p.concepto }} ({{ p.unidad }})</label>
+            <input type="number" min="0" step="any" [(ngModel)]="p.valor" (change)="calcular()" class="input">
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-[1fr_auto] gap-3 items-end">
+      <div>
+        <label class="label">Margen deseado (%)</label>
+        <input type="number" min="0" max="95" [(ngModel)]="margen" (change)="calcular()" class="input">
+      </div>
+      <button type="button" class="btn-rosa" (click)="calcular()">Calcular</button>
+    </div>
+  </div>
+
+  <aside class="rounded-2xl bg-menta-100 p-6 space-y-4">
+    @if (resultado) {
+      <div><p class="text-sm">Costo total</p><p class="text-3xl font-extrabold">{{ resultado.costo_total | currency:'MXN':'symbol-narrow' }}</p></div>
+      <div><p class="text-sm">Costo por pieza</p><p class="text-3xl font-extrabold">{{ resultado.costo_pieza | currency:'MXN':'symbol-narrow' }}</p></div>
+      <div class="rounded-xl bg-white p-4">
+        <p class="text-sm">Precio sugerido ({{ margen | number:'1.0-0' }}%)</p>
+        <p class="text-3xl font-extrabold text-rosa-700">{{ resultado.precio_sugerido | currency:'MXN':'symbol-narrow' }}</p>
+        <p class="text-xs text-gray-500 mt-1">Precio actual en tienda: {{ resultado.precio_venta | currency:'MXN':'symbol-narrow' }}</p>
+      </div>
+      <button type="button" class="btn-rosa w-full" (click)="aplicarPrecio()">Usar precio sugerido en la tienda</button>
+      <p class="text-xs text-gray-600">La simulación no cambia la receta ni los costos guardados.</p>
+    } @else {
+      <div class="h-60 rounded-xl bg-white/60 animate-pulse"></div>
+    }
+  </aside>
+</div>

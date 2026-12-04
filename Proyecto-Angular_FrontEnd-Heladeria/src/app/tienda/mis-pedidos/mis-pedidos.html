@@ -1,0 +1,77 @@
+<h1 class="titulo">Mis pedidos</h1>
+<p class="subtitulo mb-6">Historial de compras de {{ sesion.usuario?.nombre }} {{ sesion.usuario?.apellido }}</p>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="rounded-2xl bg-rosa-100 p-5">
+    <p class="text-sm font-semibold">Pedidos realizados</p>
+    <p class="text-3xl font-extrabold mt-1">{{ estadisticas?.pedidos_realizados ?? '—' }}</p>
+  </div>
+  <div class="rounded-2xl bg-menta-100 p-5">
+    <p class="text-sm font-semibold">Total gastado</p>
+    <p class="text-3xl font-extrabold mt-1">{{ (estadisticas?.total_gastado ?? 0) | currency:'MXN':'symbol-narrow' }}</p>
+  </div>
+  <div class="rounded-2xl bg-rosa-100 p-5">
+    <p class="text-sm font-semibold">Sabor favorito</p>
+    <p class="text-3xl font-extrabold mt-1">{{ estadisticas?.sabor_favorito ?? '—' }}</p>
+  </div>
+  <div class="rounded-2xl bg-menta-100 p-5">
+    <p class="text-sm font-semibold">Pago en efectivo</p>
+    @if (efectivo?.habilitado) {
+      <p class="text-3xl font-extrabold mt-1">{{ efectivo!.limite | currency:'MXN':'symbol-narrow':'1.0-0' }}</p>
+      <p class="text-xs text-gray-600">Límite al recoger en tienda</p>
+    } @else {
+      <p class="text-lg font-extrabold mt-1">🔒 Bloqueado</p>
+      <p class="text-xs text-gray-600">{{ efectivo?.mensaje }}</p>
+    }
+  </div>
+</div>
+
+<div class="tarjeta p-5">
+  <div class="grid md:grid-cols-[1fr_220px] gap-4 mb-5">
+    <div>
+      <label class="label">Buscar pedido</label>
+      <input [(ngModel)]="busqueda" class="input" placeholder="Número de pedido">
+    </div>
+    <div>
+      <label class="label">Periodo</label>
+      <select [(ngModel)]="meses" (ngModelChange)="cargar()" class="input">
+        <option [ngValue]="1">Último mes</option>
+        <option [ngValue]="3">Últimos 3 meses</option>
+        <option [ngValue]="6">Últimos 6 meses</option>
+        <option [ngValue]="12">Último año</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="rounded-xl border border-gray-100">
+    <app-tabla-buscar [tabla]="tabla" placeholder="Buscar pedido, helado o estado..."></app-tabla-buscar>
+    <div class="overflow-x-auto">
+    <table class="tabla">
+      <thead><tr><th>Pedido</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        @for (pedido of tabla.de(filtrados); track pedido.id_pedido) {
+          <tr>
+            <td class="font-bold">#{{ pedido.numero }}</td>
+            <td>{{ pedido.fecha | date:'dd/MM/yyyy' }}</td>
+            <td>{{ pedido.productos }} productos</td>
+            <td class="font-semibold">{{ pedido.total | currency:'MXN':'symbol-narrow' }}</td>
+            <td><span [class]="pedido.estado | estadoColor">{{ pedido.estado }}</span></td>
+            <td class="text-right whitespace-nowrap">
+              @if (['Entregado', 'Cancelado', 'No recogido'].includes(pedido.estado)) {
+                <button type="button" class="btn-blanco !py-2" (click)="volverAPedir(pedido)">Volver a pedir</button>
+              } @else {
+                <a [routerLink]="['/mis-pedidos', pedido.id_pedido]" class="btn-rosa !py-2">Seguir</a>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="6" class="text-center text-gray-500 py-10">
+            {{ cargando ? 'Cargando…' : 'No tienes pedidos en este periodo.' }}
+          </td></tr>
+        }
+      </tbody>
+    </table>
+    </div>
+    <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+  </div>
+</div>

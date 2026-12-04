@@ -1,0 +1,59 @@
+<div class="mb-6">
+  <h1 class="titulo">{{ esEdicion ? 'Editar' : 'Nuevo' }} {{ esEmpaque ? 'empaque' : 'ingrediente' }}</h1>
+  <p class="subtitulo">La existencia no se escribe aquí: entra con una compra recibida o con un ajuste de stock.</p>
+</div>
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()" class="tarjeta p-6 max-w-3xl" novalidate>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div class="md:col-span-2">
+      <label class="label">Nombre</label>
+      <input formControlName="nombre" class="input" [placeholder]="esEmpaque ? 'Ej. Vasos 8 oz' : 'Ej. Mango congelado'">
+    </div>
+
+    @if (esEmpaque) {
+      <div>
+        <label class="label">Categoría</label>
+        <select formControlName="categoria" class="input">
+          @for (c of categoriasEmpaque; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </div>
+    } @else {
+      <div>
+        <label class="label">Unidad base</label>
+        <select formControlName="unidad" class="input">
+          <option value="kg">kg</option><option value="litro">litro</option><option value="pieza">pieza</option>
+        </select>
+      </div>
+    }
+
+    <div>
+      <label class="label">Proveedor principal</label>
+      <select formControlName="id_proveedor" class="input">
+        <option [ngValue]="null">Sin proveedor</option>
+        @for (p of proveedores; track p.id_proveedor) { <option [ngValue]="p.id_proveedor">{{ p.nombre }}</option> }
+      </select>
+    </div>
+
+    <div>
+      <label class="label">¿Cómo se compra? (presentación)</label>
+      <input formControlName="presentacion" class="input" placeholder="kg, litro, paquete, rollo, caja…">
+    </div>
+    <div>
+      <label class="label">¿Cuántos {{ unidadBase }} trae cada presentación?</label>
+      <input type="number" min="0" step="any" formControlName="piezas_por_presentacion" class="input">
+    </div>
+    <div>
+      <label class="label">Stock mínimo (en {{ formulario.value.presentacion || 'presentaciones' }})</label>
+      <input type="number" min="0" step="any" formControlName="minimo_presentaciones" class="input">
+    </div>
+    <div>
+      <label class="label">Costo por {{ formulario.value.presentacion || 'presentación' }}</label>
+      <input type="number" min="0" step="0.01" formControlName="costo_presentacion" class="input">
+    </div>
+  </div>
+
+  <div class="flex gap-3 mt-6">
+    <button type="submit" class="btn-rosa" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
+    <a [routerLink]="esEmpaque ? '/admin/empaques' : '/admin/ingredientes'" class="btn-blanco">Cancelar</a>
+  </div>
+</form>

@@ -1,0 +1,87 @@
+<div class="mb-6">
+  <h1 class="titulo">{{ esEdicion ? 'Editar proveedor' : 'Nuevo proveedor' }}</h1>
+  <p class="subtitulo">Registra los datos de contacto y sus precios</p>
+</div>
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()" class="tarjeta p-6 space-y-8" novalidate>
+  <section>
+    <h2 class="text-xl font-bold mb-4">Datos generales</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="label">Nombre o razón social</label>
+        <input formControlName="nombre" class="input" [class.input-error]="invalido('nombre')" placeholder="Ej. Frutas Don Chepe">
+      </div>
+      <div>
+        <label class="label">NIT / RFC</label>
+        <input formControlName="nit_rfc" class="input" placeholder="Opcional">
+      </div>
+      <div>
+        <label class="label">Categoría</label>
+        <select formControlName="categoria" class="input" [class.input-error]="invalido('categoria')">
+          <option value="" disabled>Selecciona una categoría</option>
+          @for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }
+        </select>
+      </div>
+      <div>
+        <label class="label">Condiciones de pago</label>
+        <select formControlName="condiciones_pago" class="input">
+          @for (condicion of condiciones; track condicion) { <option [value]="condicion">{{ condicion }}</option> }
+        </select>
+      </div>
+      @if (esEdicion) {
+        <div>
+          <label class="label">Estado</label>
+          <select formControlName="estado" class="input"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2 class="text-xl font-bold mb-4">Contacto</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div><label class="label">Persona de contacto</label><input formControlName="contacto" class="input" placeholder="Nombre"></div>
+      <div><label class="label">Teléfono</label><input formControlName="telefono" class="input" [class.input-error]="invalido('telefono')" placeholder="5555-0000"></div>
+      <div>
+        <label class="label">Correo</label><input formControlName="correo" class="input" [class.input-error]="invalido('correo')" placeholder="correo@proveedor.com">
+      </div>
+      <div class="md:col-span-2"><label class="label">Dirección</label><input formControlName="direccion" class="input" placeholder="Calle, número, zona"></div>
+      <div><label class="label">Días de entrega</label><input formControlName="dias_entrega" class="input" placeholder="Lunes y jueves"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="text-xl font-bold mb-4">Insumos que vende</h2>
+    <div class="overflow-x-auto rounded-xl border border-gray-100">
+      <table class="tabla">
+        <thead><tr><th>Insumo</th><th>Unidad</th><th>Precio</th><th></th></tr></thead>
+        <tbody formArrayName="precios">
+          @for (fila of precios.controls; track $index; let i = $index) {
+            <tr [formGroupName]="i">
+              <td class="min-w-56">
+                <select formControlName="id_insumo" class="input">
+                  <option [ngValue]="null" disabled>Selecciona un insumo</option>
+                  @for (insumo of insumos; track insumo.id_insumo) { <option [ngValue]="insumo.id_insumo">{{ insumo.nombre }}</option> }
+                </select>
+              </td>
+              <td class="whitespace-nowrap">{{ unidadDe(fila.value.id_insumo) }}</td>
+              <td class="min-w-32"><input type="number" min="0" step="0.01" formControlName="precio" class="input" placeholder="$0.00"></td>
+              <td class="text-right"><button type="button" class="btn-blanco !py-2" (click)="quitarPrecio(i)">Quitar</button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="btn-blanco w-full mt-3 border-dashed" (click)="agregarPrecio()"><app-icono nombre="mas" [tam]="16"></app-icono> Agregar insumo</button>
+  </section>
+
+  <section>
+    <label class="label">Notas</label>
+    <textarea formControlName="notas" rows="3" class="input" placeholder="Días de entrega, horarios…"></textarea>
+  </section>
+
+  <div class="flex gap-3">
+    <button type="submit" class="btn-rosa" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar proveedor' }}</button>
+    <a routerLink="/admin/proveedores" class="btn-blanco">Cancelar</a>
+  </div>
+</form>

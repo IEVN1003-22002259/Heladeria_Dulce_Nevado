@@ -1,0 +1,52 @@
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <div>
+    <h1 class="titulo">Proveedores</h1>
+    <p class="subtitulo">Quién nos vende, sus precios y contactos</p>
+  </div>
+  <a routerLink="/admin/proveedores/nuevo" class="btn-rosa"><app-icono nombre="mas" [tam]="16"></app-icono> Nuevo proveedor</a>
+</div>
+
+<div class="grid sm:grid-cols-[220px_180px] gap-3 mb-5">
+  <div>
+    <label class="label">Categoría</label>
+    <select [(ngModel)]="filtros.categoria" (ngModelChange)="cargar()" class="input">
+      <option value="">Todas</option>
+      @for (categoria of categorias; track categoria) { <option [value]="categoria">{{ categoria }}</option> }
+    </select>
+  </div>
+  <div>
+    <label class="label">Estado</label>
+    <select [(ngModel)]="filtros.estado" (ngModelChange)="cargar()" class="input">
+      <option value="">Todos</option>
+      <option value="Activo">Activo</option>
+      <option value="Inactivo">Inactivo</option>
+    </select>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar proveedor o producto..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Proveedor</th><th>Productos</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      @for (proveedor of tabla.de(proveedores); track proveedor.id_proveedor) {
+        <tr>
+          <td><a [routerLink]="['/admin/proveedores', proveedor.id_proveedor]" class="enlace">{{ proveedor.nombre }}</a></td>
+          <td class="max-w-xs truncate">{{ proveedor.productos || '—' }}</td>
+          <td class="whitespace-nowrap">{{ proveedor.telefono }}</td>
+          <td><span [class]="proveedor.estado | estadoColor">{{ proveedor.estado }}</span></td>
+          <td class="text-right whitespace-nowrap space-x-1">
+            <a [routerLink]="['/admin/proveedores', proveedor.id_proveedor]" class="btn-blanco !py-2">Ver</a>
+            <a [routerLink]="['/admin/proveedores/editar', proveedor.id_proveedor]" class="btn-blanco !py-2 !px-3" title="Editar"><app-icono nombre="lapiz" [tam]="15"></app-icono></a>
+            <button type="button" class="btn-peligro !py-2 !px-3" title="Eliminar" (click)="eliminar(proveedor)"><app-icono nombre="basura" [tam]="15"></app-icono></button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-center text-gray-500 py-10">{{ cargando ? 'Cargando…' : 'No hay proveedores con esos filtros.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

@@ -1,0 +1,93 @@
+<div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+  <h1 class="titulo">Historial de compras</h1>
+  <a routerLink="/admin/compras/nueva" class="btn-rosa"><app-icono nombre="mas" [tam]="16"></app-icono> Nueva compra</a>
+</div>
+
+<div class="grid md:grid-cols-3 gap-4 mb-6">
+  <div class="rounded-2xl bg-rosa-100 p-5">
+    <div class="flex justify-between text-sm font-semibold">Compras del mes <app-icono nombre="carrito" [tam]="20"></app-icono></div>
+    <p class="text-3xl font-extrabold mt-2">{{ (resumen?.compras_mes ?? 0) | currency:'MXN':'symbol-narrow':'1.0-0' }}</p>
+    <p class="text-xs text-gray-600">{{ resumen?.ordenes_mes ?? 0 }} órdenes</p>
+  </div>
+  <div class="rounded-2xl bg-menta-100 p-5">
+    <div class="flex justify-between text-sm font-semibold">Pendientes de recibir <app-icono nombre="camion" [tam]="20"></app-icono></div>
+    <p class="text-3xl font-extrabold mt-2">{{ resumen?.pendientes ?? 0 }}</p>
+    <p class="text-xs text-gray-600">{{ resumen?.llegan_hoy ?? 0 }} llega(n) hoy</p>
+  </div>
+  <div class="rounded-2xl bg-rosa-100 p-5">
+    <div class="flex justify-between text-sm font-semibold">Proveedor principal <app-icono nombre="usuario" [tam]="20"></app-icono></div>
+    <p class="text-2xl font-extrabold mt-2">{{ resumen?.proveedor_principal ?? '—' }}</p>
+    <p class="text-xs text-gray-600">{{ resumen?.porcentaje_principal ?? 0 }}% del gasto</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-[170px_170px_200px] gap-3 mb-5">
+  <div><label class="label">Desde</label><input type="date" [(ngModel)]="filtros.desde" (change)="cargar()" class="input"></div>
+  <div><label class="label">Hasta</label><input type="date" [(ngModel)]="filtros.hasta" (change)="cargar()" class="input"></div>
+  <div class="col-span-2 md:col-span-1">
+    <label class="label">Estado</label>
+    <select [(ngModel)]="filtros.estado" (ngModelChange)="cargar()" class="input">
+      <option value="">Todos</option>
+      @for (estado of estados; track estado) { <option [value]="estado">{{ estado }}</option> }
+    </select>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar folio o proveedor..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Folio</th><th>Proveedor</th><th>Fecha</th><th class="text-right">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      @for (compra of tabla.de(compras); track compra.id_compra) {
+        <tr>
+          <td class="font-bold">{{ compra.folio }}</td>
+          <td>{{ compra.proveedor }}</td>
+          <td>{{ compra.fecha | date:'dd/MM/yyyy' }}</td>
+          <td class="text-right font-semibold">{{ compra.total | currency:'MXN':'symbol-narrow' }}</td>
+          <td><span [class]="compra.estado | estadoColor">{{ compra.estado }}</span></td>
+          <td class="text-right whitespace-nowrap space-x-1">
+            @if (compra.estado === 'En camino') {
+              <a [routerLink]="['/admin/compras/recibir', compra.id_compra]" class="btn-menta !py-2">Recibir</a>
+            }
+            @if (compra.estado === 'Borrador') {
+              <a [routerLink]="['/admin/compras/editar', compra.id_compra]" class="btn-rosa !py-2">Editar</a>
+            }
+            <button type="button" class="btn-blanco !py-2" (click)="ver(compra)">{{ abierta?.id_compra === compra.id_compra ? 'Ocultar' : 'Ver' }}</button>
+            @if (compra.estado === 'En camino' || compra.estado === 'Borrador') {
+              <button type="button" class="btn-peligro !py-2 !px-3" title="Cancelar compra" (click)="cancelar(compra)"><app-icono nombre="x" [tam]="15"></app-icono></button>
+            }
+          </td>
+        </tr>
+        @if (abierta?.id_compra === compra.id_compra) {
+          <tr class="!bg-menta-50/60">
+            <td colspan="6">
+              <div class="grid md:grid-cols-[1fr_260px] gap-4 py-2">
+                <ul class="text-sm space-y-1">
+                  @for (linea of abierta!.detalle; track linea.id_insumo) {
+                    <li class="flex justify-between gap-3">
+                      <span>{{ linea.cantidad }} {{ linea.unidad }} · {{ linea.insumo }}
+                        @if (linea.cantidad_recibida !== null && linea.cantidad_recibida !== undefined && linea.cantidad_recibida < linea.cantidad) {
+                          <span class="chip bg-amber-100 text-amber-800 ml-1">llegaron {{ linea.cantidad_recibida }}</span>
+                        }
+                      </span>
+                      <span class="font-semibold">{{ linea.importe | currency:'MXN':'symbol-narrow' }}</span>
+                    </li>
+                  }
+                </ul>
+                <div class="text-sm space-y-1">
+                  <p>Subtotal: <b>{{ abierta!.subtotal | currency:'MXN':'symbol-narrow' }}</b> · IVA: <b>{{ abierta!.iva | currency:'MXN':'symbol-narrow' }}</b></p>
+                  @if (abierta!.notas) { <p class="text-gray-600">Notas: {{ abierta!.notas }}</p> }
+                </div>
+              </div>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="6" class="text-center text-gray-500 py-10">{{ cargando ? 'Cargando…' : 'No hay compras con esos filtros.' }}</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

@@ -1,0 +1,63 @@
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+  <div>
+    <h1 class="titulo">{{ nombreTipo(tipo) }}</h1>
+    <p class="subtitulo">{{ descripciones[tipo] }} · {{ productos.length }} productos</p>
+  </div>
+  <label class="flex items-center gap-2 text-sm font-semibold">
+    Ordenar por
+    <select [(ngModel)]="orden" (ngModelChange)="cargar()" class="input !w-auto">
+      <option value="vendidos">Más vendidos</option>
+      <option value="precio_asc">Precio: menor a mayor</option>
+      <option value="precio_desc">Precio: mayor a menor</option>
+      <option value="nombre">Nombre</option>
+    </select>
+  </label>
+</div>
+
+<div class="grid lg:grid-cols-[240px_1fr] gap-6 items-start">
+
+  <!-- Filtros -->
+  <aside class="tarjeta p-5 space-y-6">
+    <div>
+      <h3 class="font-bold mb-3">Categoría</h3>
+      @for (t of tipos; track t) {
+        <label class="flex items-center gap-2 py-1 text-sm cursor-pointer">
+          <input type="radio" name="tipo" [checked]="t === tipo" (change)="cambiarTipo(t)" class="accent-rosa-500"> {{ nombreTipo(t) }}
+        </label>
+      }
+    </div>
+    <div>
+      <h3 class="font-bold mb-3">Sabor</h3>
+      @for (sabor of sabores; track sabor) {
+        <label class="flex items-center gap-2 py-1 text-sm cursor-pointer">
+          <input type="checkbox" [checked]="saboresElegidos.includes(sabor)" (change)="alternarSabor(sabor)" class="rounded accent-rosa-500"> {{ sabor }}
+        </label>
+      }
+    </div>
+    <div>
+      <h3 class="font-bold mb-3">Precio</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <input type="number" min="0" [(ngModel)]="precioMin" (change)="cargar()" class="input" placeholder="Mín. $0">
+        <input type="number" min="0" [(ngModel)]="precioMax" (change)="cargar()" class="input" placeholder="Máx. $50">
+      </div>
+    </div>
+    <button type="button" class="btn-blanco w-full" (click)="limpiar()">Limpiar filtros</button>
+  </aside>
+
+  <!-- Productos -->
+  <section>
+    @if (cargando) {
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        @for (n of [1, 2, 3, 4]; track n) { <div class="tarjeta h-80 animate-pulse bg-gray-100"></div> }
+      </div>
+    } @else {
+      <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+        @for (producto of productos; track producto.id_producto; let i = $index) {
+          <app-tarjeta-producto [producto]="producto" [indice]="i"></app-tarjeta-producto>
+        } @empty {
+          <div class="col-span-full tarjeta p-10 text-center text-gray-500">No hay helados con esos filtros.</div>
+        }
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,57 @@
+<a routerLink="/admin/compras" class="enlace text-sm inline-flex items-center gap-1 mb-5"><app-icono nombre="flecha-izq" [tam]="16"></app-icono> Volver al historial</a>
+
+@if (compra) {
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+    <div>
+      <h1 class="titulo">Recibir mercancía</h1>
+      <p class="subtitulo">Compra {{ compra.folio }} · {{ compra.proveedor }} · pedida el {{ compra.fecha | date:'dd/MM/yyyy' }}</p>
+    </div>
+    <span [class]="compra.estado | estadoColor">{{ compra.estado }}</span>
+  </div>
+
+  @if (compra.estado !== 'En camino') {
+    <p class="tarjeta p-6 text-center text-gray-600">Esta compra ya está <b>{{ compra.estado }}</b>; no se puede volver a recibir.</p>
+  } @else {
+    <div class="tarjeta p-6">
+      <h2 class="text-xl font-bold mb-4">Confirma lo que llegó</h2>
+      <div class="overflow-x-auto rounded-xl border border-gray-100">
+        <table class="tabla">
+          <thead><tr><th>Insumo</th><th>Pedido</th><th>Recibido</th><th>Estado</th></tr></thead>
+          <tbody>
+            @for (r of renglones; track r.id_detalle) {
+              <tr>
+                <td>{{ r.insumo }}</td>
+                <td class="whitespace-nowrap">{{ r.pedido }} {{ r.unidad }}</td>
+                <td class="w-36"><input type="number" min="0" [max]="r.pedido" step="0.5" [(ngModel)]="r.recibido" class="input"></td>
+                <td><span [class]="(estadoRenglon(r) === 'Completo' ? 'Completo' : 'Faltan') | estadoColor">{{ estadoRenglon(r) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4 mt-5">
+        <div><label class="label">Lote del proveedor</label><input [(ngModel)]="lote_proveedor" class="input" placeholder="Ej. LV-2211"></div>
+        <div>
+          <label class="label">Fecha de caducidad</label>
+          <input type="date" [(ngModel)]="fecha_caducidad" class="input" [disabled]="!hayIngredientes">
+          @if (!hayIngredientes) { <p class="text-xs text-gray-500 mt-1">Los empaques no caducan</p> }
+        </div>
+        <div><label class="label">Recibió</label><input [(ngModel)]="recibio" class="input"></div>
+      </div>
+      <label class="label mt-4">Observaciones</label>
+      <textarea #campoObservaciones [(ngModel)]="observaciones" rows="2" class="input" placeholder="Ej. faltaron 3 kg de leche en polvo"></textarea>
+
+      <p class="text-sm rounded-xl bg-menta-50 text-menta-700 p-3 mt-4">
+        Al confirmar, las cantidades recibidas se suman al Inventario de ingredientes / empaques como un lote nuevo.
+      </p>
+
+      <div class="flex flex-wrap gap-3 mt-5">
+        <button type="button" class="btn-rosa" [disabled]="guardando" (click)="registrar()">{{ guardando ? 'Registrando…' : 'Registrar entrada' }}</button>
+        <button type="button" class="btn-blanco" (click)="reportarProblema()">Reportar problema</button>
+      </div>
+    </div>
+  }
+} @else {
+  <div class="h-80 rounded-2xl bg-gray-100 animate-pulse"></div>
+}

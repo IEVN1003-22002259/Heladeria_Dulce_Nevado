@@ -1,0 +1,43 @@
+<section class="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-6">
+
+  <!-- Bienvenida -->
+  <div class="relative overflow-hidden rounded-3xl bg-rosa-100 p-8 md:p-12 min-h-[320px] flex flex-col justify-center">
+    <div class="absolute right-0 bottom-0 w-72 h-40 bg-menta-400 rounded-tl-[48px] rounded-br-3xl hidden sm:block"></div>
+    <div class="relative">
+      <app-logo [tam]="96"></app-logo>
+      <p class="mt-6 text-lg">Un dulce momento, siempre contigo.</p>
+    </div>
+  </div>
+
+  <!-- Iniciar sesión -->
+  <div class="tarjeta p-7">
+    <h1 class="text-2xl font-extrabold leading-tight">Iniciar sesión /<br>Registrarse</h1>
+    <p class="text-sm text-gray-500 mt-2 mb-5">Selecciona tu rol para continuar</p>
+
+    <button type="button" (click)="entrar('cliente')"
+            class="w-full flex items-center justify-center gap-3 rounded-2xl bg-rosa-100 hover:bg-rosa-300 py-6 font-bold text-lg transition mb-4">
+      <app-icono nombre="usuario" [tam]="22"></app-icono> Cliente
+    </button>
+    <button type="button" (click)="entrar('empleado')"
+            class="w-full flex items-center justify-center gap-3 rounded-2xl bg-menta-100 hover:bg-menta-300 py-6 font-bold text-lg transition">
+      <app-icono nombre="ajustes" [tam]="22"></app-icono> Administrador / Empleado
+    </button>
+  </div>
+</section>
+
+<!-- Productos destacados -->
+<section class="mt-10">
+  <div class="flex items-center justify-between mb-5">
+    <h2 class="text-2xl font-extrabold">Productos destacados</h2>
+    <a routerLink="/tienda" class="enlace text-sm">Ver la tienda</a>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+    @for (categoria of categorias; track categoria.tipo; let i = $index) {
+      <a [routerLink]="['/tienda/categoria', categoria.tipo]" class="tarjeta p-3.5 hover:shadow-md transition group">
+        <app-icono-helado [tipo]="categoria.tipo" [indice]="i" [tam]="48" class="h-32"></app-icono-helado>
+        <h3 class="font-bold mt-3 group-hover:text-rosa-700">{{ categoria.nombre }}</h3>
+        <p class="text-sm text-gray-500">{{ categoria.descripcion }}</p>
+      </a>
+    }
+  </div>
+</section>

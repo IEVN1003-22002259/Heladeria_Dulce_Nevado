@@ -1,0 +1,48 @@
+<div class="mb-6">
+  <h1 class="titulo">{{ esEdicion ? 'Editar receta' : 'Nueva receta' }}</h1>
+  <p class="subtitulo">Los empaques se agregan solos según la regla de empaque del tipo de helado.</p>
+</div>
+
+<form [formGroup]="formulario" (ngSubmit)="guardar()" class="tarjeta p-6 space-y-6 max-w-4xl" novalidate>
+  <div class="grid md:grid-cols-4 gap-4">
+    <div class="md:col-span-2">
+      <label class="label">Producto (sabor)</label>
+      <select formControlName="id_producto" class="input">
+        <option [ngValue]="null" disabled>Selecciona un producto</option>
+        @for (p of productosDisponibles; track p.id_producto) { <option [ngValue]="p.id_producto">{{ p.nombre }} · {{ p.tipo }}</option> }
+      </select>
+      <p class="text-xs text-gray-500 mt-1">¿No aparece? Créalo primero en <a routerLink="/admin/productos" class="enlace">Catálogo</a>.</p>
+    </div>
+    <div><label class="label">Rinde (piezas)</label><input type="number" min="1" formControlName="rinde_piezas" class="input"></div>
+    <div><label class="label">Horas de congelado</label><input type="number" min="0" step="0.5" formControlName="tiempo_horas" class="input"></div>
+    <div class="md:col-span-2"><label class="label">Mano de obra y energía por lote ($)</label><input type="number" min="0" step="0.01" formControlName="costo_mano_obra" class="input"></div>
+  </div>
+
+  <section>
+    <h2 class="text-lg font-bold mb-3">Ingredientes para un lote</h2>
+    <div formArrayName="insumos" class="space-y-2">
+      @for (fila of insumos.controls; track $index; let i = $index) {
+        <div [formGroupName]="i" class="grid grid-cols-[1fr_140px_70px_44px] gap-2 items-center">
+          <select formControlName="id_insumo" class="input">
+            <option [ngValue]="null" disabled>Ingrediente</option>
+            @for (ing of ingredientes; track ing.id_insumo) { <option [ngValue]="ing.id_insumo">{{ ing.nombre }}</option> }
+          </select>
+          <input type="number" min="0" step="any" formControlName="cantidad" class="input" placeholder="Cantidad">
+          <span class="text-sm text-gray-500">{{ unidadDe(fila.value.id_insumo) }}</span>
+          <button type="button" class="btn-blanco !px-3" (click)="insumos.removeAt(i)" aria-label="Quitar"><app-icono nombre="x" [tam]="14"></app-icono></button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn-blanco w-full mt-3 border-dashed" (click)="agregarIngrediente()"><app-icono nombre="mas" [tam]="16"></app-icono> Agregar ingrediente</button>
+  </section>
+
+  <div>
+    <label class="label">Preparación (un paso por renglón)</label>
+    <textarea formControlName="preparacion" rows="5" class="input" placeholder="1. Licuar la fruta con el agua y el azúcar.&#10;2. …"></textarea>
+  </div>
+
+  <div class="flex gap-3">
+    <button type="submit" class="btn-rosa" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Guardar receta' }}</button>
+    <a routerLink="/admin/recetas" class="btn-blanco">Cancelar</a>
+  </div>
+</form>

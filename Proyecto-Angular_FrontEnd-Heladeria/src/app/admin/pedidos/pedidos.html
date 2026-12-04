@@ -1,0 +1,102 @@
+<div class="mb-6">
+  <h1 class="titulo">Pedidos activos</h1>
+  <p class="subtitulo">Cambia el estado de cada orden conforme avanza</p>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
+  <div class="rounded-2xl bg-amber-100 p-4"><p class="text-sm font-semibold">Pago por verificar</p><p class="text-3xl font-extrabold">{{ resumen.por_verificar }}</p></div>
+  <div class="rounded-2xl bg-rosa-100 p-4"><p class="text-sm font-semibold">Recibidos</p><p class="text-3xl font-extrabold">{{ resumen.recibidos }}</p></div>
+  <div class="rounded-2xl bg-menta-100 p-4"><p class="text-sm font-semibold">En preparación</p><p class="text-3xl font-extrabold">{{ resumen.en_preparacion }}</p></div>
+  <div class="rounded-2xl bg-rosa-100 p-4"><p class="text-sm font-semibold">En camino / listos</p><p class="text-3xl font-extrabold">{{ resumen.en_camino }}</p></div>
+  <div class="rounded-2xl bg-menta-100 p-4"><p class="text-sm font-semibold">Entregados hoy</p><p class="text-3xl font-extrabold">{{ resumen.entregados_hoy }}</p></div>
+</div>
+
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div class="flex flex-wrap gap-2">
+    <button type="button" class="filtro" [class.filtro-activo]="tipoEntrega === ''" (click)="filtrar('')">Todos</button>
+    <button type="button" class="filtro" [class.filtro-activo]="tipoEntrega === 'domicilio'" (click)="filtrar('domicilio')">Domicilio</button>
+    <button type="button" class="filtro" [class.filtro-activo]="tipoEntrega === 'recoger'" (click)="filtrar('recoger')">Recoger en tienda</button>
+  </div>
+  <label class="flex items-center gap-2 text-sm cursor-pointer">
+    <input type="checkbox" [(ngModel)]="verTodos" (ngModelChange)="cargar()" class="rounded accent-rosa-500"> Ver también pedidos anteriores
+  </label>
+</div>
+
+<div class="tarjeta">
+  <app-tabla-buscar [tabla]="tabla" placeholder="Buscar pedido, cliente o estado..."></app-tabla-buscar>
+  <div class="overflow-x-auto">
+  <table class="tabla">
+    <thead><tr><th>Pedido</th><th>Cliente</th><th>Tipo</th><th class="text-right">Total</th><th>Pago</th><th>Estado actual</th><th>Cambiar estado</th><th></th></tr></thead>
+    <tbody>
+      @for (pedido of tabla.de(pedidos); track pedido.id_pedido) {
+        <tr>
+          <td class="font-bold">#{{ pedido.numero }}<span class="block text-xs text-gray-500 font-normal">{{ pedido.fecha | date:'dd/MM HH:mm' }}</span></td>
+          <td>{{ pedido.cliente }}</td>
+          <td>{{ pedido.tipo_entrega === 'domicilio' ? 'Domicilio' : 'Recoger' }}</td>
+          <td class="text-right font-semibold">{{ pedido.total | currency:'MXN':'symbol-narrow' }}</td>
+          <td class="whitespace-nowrap">{{ nombresMetodo[pedido.metodo_pago] }}
+            <span class="block"><span [class]="pedido.estado_pago | estadoColor" class="!text-[10px]">{{ pedido.estado_pago }}</span></span>
+          </td>
+          <td><span [class]="pedido.estado | estadoColor">{{ pedido.estado }}</span></td>
+          <td>
+            @if (pedido.estado === 'Pago por verificar') {
+              <button type="button" class="btn-menta !py-2" (click)="ver(pedido)">Revisar pago</button>
+            } @else if (pedido.siguientes?.length) {
+              <select class="input !py-2 !w-44" (change)="cambiarEstado(pedido, $any($event.target).value)">
+                <option value="">{{ pedido.estado }}</option>
+                @for (siguiente of pedido.siguientes; track siguiente) { <option [value]="siguiente">→ {{ siguiente }}</option> }
+              </select>
+            } @else {
+              <span class="text-sm text-gray-400">—</span>
+            }
+          </td>
+          <td><button type="button" class="btn-blanco !py-2 !px-3" (click)="ver(pedido)" title="Ver detalle"><app-icono nombre="ojo" [tam]="15"></app-icono></button></td>
+        </tr>
+
+        @if (abierto?.id_pedido === pedido.id_pedido) {
+          <tr class="!bg-rosa-50/50">
+            <td colspan="8">
+              <div class="grid lg:grid-cols-3 gap-5 py-3">
+                <div class="text-sm space-y-1">
+                  <p class="font-bold">Productos</p>
+                  @for (l of abierto!.detalle; track l.id_producto) { <p>{{ l.cantidad }} × {{ l.nombre }}</p> }
+                  <p class="pt-2">Subtotal {{ abierto!.subtotal | currency:'MXN':'symbol-narrow' }} · Descuento {{ abierto!.descuento | currency:'MXN':'symbol-narrow' }} · Envío {{ abierto!.envio | currency:'MXN':'symbol-narrow' }}</p>
+                </div>
+                <div class="text-sm space-y-1">
+                  <p class="font-bold">Entrega</p>
+                  <p>{{ abierto!.nombre_recibe }} · {{ abierto!.telefono }}</p>
+                  <p>{{ abierto!.tipo_entrega === 'domicilio' ? abierto!.calle + ', ' + abierto!.colonia : 'Recoge en tienda' }}</p>
+                  @if (abierto!.repartidor) { <p>Repartidor: {{ abierto!.repartidor }}</p> }
+                </div>
+                <div class="text-sm space-y-2">
+                  <p class="font-bold">Comprobante de pago</p>
+                  @if (abierto!.comprobante) {
+                    @if (esPdf(abierto!.comprobante)) {
+                      <a [href]="urlComprobante(abierto!.comprobante!)" target="_blank" class="enlace">Abrir PDF del comprobante</a>
+                    } @else {
+                      <a [href]="urlComprobante(abierto!.comprobante!)" target="_blank">
+                        <img [src]="urlComprobante(abierto!.comprobante!)" alt="Comprobante de pago" class="max-h-48 rounded-xl border border-gray-200">
+                      </a>
+                    }
+                    @if (abierto!.estado === 'Pago por verificar') {
+                      <div class="flex gap-2">
+                        <button type="button" class="btn-menta !py-2" (click)="verificarPago(abierto!, 'aprobar')">Aprobar pago</button>
+                        <button type="button" class="btn-peligro !py-2" (click)="verificarPago(abierto!, 'rechazar')">Rechazar</button>
+                      </div>
+                    }
+                  } @else {
+                    <p class="text-gray-500">{{ abierto!.metodo_pago === 'ticket' ? 'El cliente aún no sube su comprobante' : 'No aplica (' + nombresMetodo[abierto!.metodo_pago] + ')' }}</p>
+                  }
+                </div>
+              </div>
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr><td colspan="8" class="text-center text-gray-500 py-10">No hay pedidos activos 🍦</td></tr>
+      }
+    </tbody>
+  </table>
+  </div>
+  <app-tabla-paginas [tabla]="tabla"></app-tabla-paginas>
+</div>

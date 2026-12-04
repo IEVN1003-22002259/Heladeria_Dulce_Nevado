@@ -1,0 +1,172 @@
+<h1 class="titulo">Panel administrativo</h1>
+<p class="subtitulo mb-6 first-letter:uppercase">Hoy, {{ hoy | date:"EEEE d 'de' MMMM" }}</p>
+
+@if (panel) {
+  <!-- Indicadores -->
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="rounded-2xl bg-rosa-100 p-5">
+      <div class="flex justify-between text-sm font-semibold">Ventas del día <app-icono nombre="grafica" [tam]="20"></app-icono></div>
+      <p class="text-3xl font-extrabold mt-2">{{ panel.ventas_dia | currency:'MXN':'symbol-narrow':'1.0-0' }}</p>
+      <p class="text-xs text-gray-600 mt-1">{{ panel.tickets }} tickets</p>
+    </div>
+    <div class="rounded-2xl bg-menta-100 p-5">
+      <div class="flex justify-between text-sm font-semibold">Pedidos activos <app-icono nombre="lista" [tam]="20"></app-icono></div>
+      <p class="text-3xl font-extrabold mt-2">{{ panel.pedidos_activos }}</p>
+      <p class="text-xs text-gray-600 mt-1">{{ panel.en_camino }} en camino</p>
+    </div>
+    <div class="rounded-2xl bg-rosa-100 p-5">
+      <div class="flex justify-between text-sm font-semibold">Alertas de stock mínimo <app-icono nombre="alerta" [tam]="20"></app-icono></div>
+      <p class="text-3xl font-extrabold mt-2">{{ panel.alertas_stock }}</p>
+      <p class="text-xs text-gray-600 mt-1">{{ panel.urgentes }} urgentes</p>
+    </div>
+    <div class="rounded-2xl bg-menta-100 p-5">
+      <div class="flex justify-between text-sm font-semibold">Producto estrella <app-icono nombre="copo" [tam]="20"></app-icono></div>
+      <p class="text-2xl font-extrabold mt-2 leading-tight">{{ panel.producto_estrella }}</p>
+      <p class="text-xs text-gray-600 mt-1">{{ panel.vendidas_estrella }} vendidas (30 días)</p>
+    </div>
+  </div>
+
+  <!-- Gráfica + accesos -->
+  <div class="grid xl:grid-cols-[minmax(0,1fr)_340px] gap-4 mt-4">
+    <div class="tarjeta p-5">
+      <h2 class="text-xl font-bold">Tipos de helado más vendidos</h2>
+      <p class="text-xs text-gray-500 mb-2">Piezas vendidas en los últimos 30 días</p>
+      <app-grafica [opciones]="graficaTipos" alto="260px"></app-grafica>
+    </div>
+    <div class="tarjeta p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl font-bold">Accesos rápidos</h2>
+        <a routerLink="/admin/accesos" class="text-xs enlace">Editar</a>
+      </div>
+      <div class="space-y-3">
+        @for (acceso of accesos; track acceso.id; let i = $index) {
+          <a [routerLink]="acceso.ruta" class="flex items-center gap-3 rounded-xl px-4 py-3.5 font-semibold text-sm transition hover:brightness-95"
+             [class.bg-rosa-100]="i % 2 === 0" [class.bg-menta-100]="i % 2 === 1">
+            <app-icono [nombre]="acceso.icono" [tam]="18"></app-icono> {{ acceso.texto }}
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Productos más vendidos (se pueden ocultar/mostrar productos desde la leyenda) -->
+  <div class="tarjeta p-5 mt-4">
+    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold">Productos más vendidos</h2>
+        <p class="text-xs text-gray-500">Piezas vendidas {{ descripcion(periodoProductos) }} · toca un producto para ocultarlo o mostrarlo</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <div class="inline-flex rounded-xl bg-gray-100 p-1" role="group" aria-label="Periodo de productos">
+          @for (p of periodos; track p.valor) {
+            <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition"
+                    [class.bg-white]="periodoProductos === p.valor" [class.shadow-sm]="periodoProductos === p.valor"
+                    [class.text-gray-500]="periodoProductos !== p.valor" (click)="cambiarPeriodoProductos(p.valor)">{{ p.texto }}</button>
+          }
+        </div>
+        <div class="inline-flex rounded-xl bg-gray-100 p-1" role="group" aria-label="Tipo de gráfica">
+          <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition" [class.bg-white]="vistaProductos === 'barras'"
+                  [class.shadow-sm]="vistaProductos === 'barras'" [class.text-gray-500]="vistaProductos !== 'barras'" (click)="cambiarVista('barras')">Barras</button>
+          <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition" [class.bg-white]="vistaProductos === 'pastel'"
+                  [class.shadow-sm]="vistaProductos === 'pastel'" [class.text-gray-500]="vistaProductos !== 'pastel'" (click)="cambiarVista('pastel')">Pastel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 mt-4 mb-2 text-xs">
+      <span class="font-semibold text-gray-600">Mostrando {{ productosVisibles }} de {{ leyendaProductos.length }}</span>
+      <button type="button" class="enlace" (click)="todosProductos(true)">Todos</button>
+      <button type="button" class="enlace" (click)="todosProductos(false)">Ninguno</button>
+    </div>
+    <div class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto">
+      @for (e of leyendaProductos; track e.clave) {
+        <button type="button" class="leyenda-chip" [class.leyenda-apagada]="ocultosProductos.has(e.clave)"
+                [attr.aria-pressed]="!ocultosProductos.has(e.clave)" (click)="alternarProducto(e.clave)">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" [style.background]="e.color"></span>{{ e.nombre }} <b>{{ e.valor }}</b>
+        </button>
+      }
+    </div>
+
+    <div class="relative mt-3">
+      @if (!cargandoProductos && (productosVisibles === 0 || (vistaProductos === 'pastel' && graficaProductos.series?.[0]?.data?.length === 0))) {
+        <div class="h-56 flex items-center justify-center text-sm text-gray-500 text-center px-6">
+          {{ productosVisibles === 0 ? 'Elige al menos un producto en la leyenda' : 'No hubo ventas de estos productos en el periodo' }}
+        </div>
+      } @else {
+        <app-grafica [opciones]="graficaProductos" [alto]="altoProductos"></app-grafica>
+      }
+    </div>
+  </div>
+
+  <!-- Ventas por periodo: barras apiladas por tipo o línea del total -->
+  <div class="tarjeta p-5 mt-4">
+    <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold">Ventas</h2>
+        <p class="text-xs text-gray-500">
+          Ventas de helado {{ descripcion(periodoVentas) }}
+          @if (ventas) { · <b class="text-tinta">{{ ventas.suma | currency:'MXN':'symbol-narrow' }}</b> ({{ ventas.suma_piezas }} piezas) }
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <div class="inline-flex rounded-xl bg-gray-100 p-1" role="group" aria-label="Periodo de ventas">
+          @for (p of periodos; track p.valor) {
+            <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition"
+                    [class.bg-white]="periodoVentas === p.valor" [class.shadow-sm]="periodoVentas === p.valor"
+                    [class.text-gray-500]="periodoVentas !== p.valor" (click)="cambiarPeriodoVentas(p.valor)">{{ p.texto }}</button>
+          }
+        </div>
+        <div class="inline-flex rounded-xl bg-gray-100 p-1" role="group" aria-label="Tipo de gráfica de ventas">
+          <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition" [class.bg-white]="vistaVentas === 'tipos'"
+                  [class.shadow-sm]="vistaVentas === 'tipos'" [class.text-gray-500]="vistaVentas !== 'tipos'" (click)="cambiarVistaVentas('tipos')">Por tipo</button>
+          <button type="button" class="px-3 py-1.5 rounded-lg text-sm font-semibold transition" [class.bg-white]="vistaVentas === 'total'"
+                  [class.shadow-sm]="vistaVentas === 'total'" [class.text-gray-500]="vistaVentas !== 'total'" (click)="cambiarVistaVentas('total')">Total</button>
+        </div>
+      </div>
+    </div>
+
+    @if (vistaVentas === 'tipos') {
+      <div class="flex flex-wrap items-center gap-1.5 mt-4">
+        @for (e of leyendaTipos; track e.clave) {
+          <button type="button" class="leyenda-chip" [class.leyenda-apagada]="ocultasVentas.has(e.clave)"
+                  [attr.aria-pressed]="!ocultasVentas.has(e.clave)" (click)="alternarSerie(e.clave)">
+            <span class="w-2.5 h-2.5 rounded-sm shrink-0" [style.background]="e.color"></span>{{ e.nombre }} <b>{{ e.valor }}</b>
+          </button>
+        }
+        <span class="text-xs ml-1 space-x-2">
+          <button type="button" class="enlace" (click)="todasSeries(true)">Todos</button>
+          <button type="button" class="enlace" (click)="todasSeries(false)">Ninguno</button>
+        </span>
+      </div>
+    }
+
+    @if (!cargandoVentas && vistaVentas === 'tipos' && leyendaTipos.length > 0 && tiposVisibles === 0) {
+      <div class="h-60 flex items-center justify-center text-sm text-gray-500">Elige al menos un tipo de helado en la leyenda</div>
+    } @else {
+      <app-grafica [opciones]="graficaVentas" alto="320px" class="block mt-3"></app-grafica>
+    }
+  </div>
+
+  <!-- Alertas -->
+  <div class="tarjeta p-5 mt-4">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-xl font-bold">Alertas de hoy</h2>
+      <a routerLink="/admin/alertas" class="enlace text-sm">Ver todas ({{ panel.total_alertas }})</a>
+    </div>
+    <ul>
+      @for (alerta of panel.alertas; track $index) {
+        <li class="flex items-center justify-between gap-3 py-3 border-t border-gray-100 text-sm">
+          <span>{{ alerta.texto }}</span>
+          <span [class]="(alerta.tipo === 'Stock bajo' ? 'Stock bajo' : alerta.tipo) | estadoColor">{{ alerta.tipo }}</span>
+        </li>
+      } @empty {
+        <li class="py-6 text-center text-gray-500 border-t border-gray-100">Todo en orden por hoy 🎉</li>
+      }
+    </ul>
+  </div>
+} @else {
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    @for (n of [1, 2, 3, 4]; track n) { <div class="h-36 rounded-2xl bg-gray-100 animate-pulse"></div> }
+  </div>
+  <div class="h-80 rounded-2xl bg-gray-100 animate-pulse mt-4"></div>
+}

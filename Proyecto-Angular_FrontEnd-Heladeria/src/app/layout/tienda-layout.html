@@ -1,0 +1,114 @@
+<header class="print:hidden bg-white border-b border-gray-100 sticky top-0 z-30">
+  <div class="max-w-[1280px] mx-auto px-4 py-3 flex items-center gap-4">
+    <a routerLink="/" class="shrink-0"><app-logo [tam]="40"></app-logo></a>
+
+    <!-- Categorías -->
+    <nav class="hidden xl:flex items-center gap-5 text-sm font-semibold">
+      @for (tipo of tipos; track tipo) {
+      <a [routerLink]="['/tienda/categoria', tipo]" routerLinkActive="text-rosa-700"
+        class="hover:text-rosa-700 whitespace-nowrap">
+        {{ nombreTipo(tipo) }}
+      </a>
+      }
+    </nav>
+
+    <!-- Buscador -->
+    <form (ngSubmit)="buscar()" class="hidden md:block flex-1 max-w-xs ml-auto">
+      <label class="relative block">
+        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><app-icono nombre="buscar"
+            [tam]="16"></app-icono></span>
+        <input type="search" name="busqueda" [(ngModel)]="busqueda" placeholder="Buscar"
+          class="w-full bg-rosa-100/70 rounded-xl border-0 pl-9 pr-3 py-2.5 text-sm placeholder-gray-500 focus:ring-2 focus:ring-rosa-300">
+      </label>
+    </form>
+
+    <div class="flex items-center gap-2 ml-auto md:ml-0">
+
+      @if (pwa.puedeInstalar()) {
+      <button type="button"
+        class="p-2.5 sm:px-3 rounded-xl bg-rosa-100 hover:bg-rosa-300 text-sm font-semibold inline-flex items-center gap-1.5"
+        (click)="pwa.instalar()" title="Instalar Dulce Nevado como app">
+        <app-icono nombre="descargar" [tam]="18"></app-icono><span class="hidden sm:inline">Instalar app</span>
+      </button>
+      }
+      <!-- Carrito -->
+      <a routerLink="/carrito" class="relative p-2.5 rounded-xl bg-menta-100 hover:bg-menta-300" aria-label="Carrito">
+        <app-icono nombre="carrito" [tam]="18"></app-icono>
+        @if (carrito.piezas > 0) {
+        <span
+          class="absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-rosa-700 text-white text-[11px] font-bold flex items-center justify-center">
+          {{ carrito.piezas }}
+        </span>
+        }
+      </a>
+
+      @if (!sesion.activo) {
+      <a routerLink="/login" class="btn-rosa hidden sm:inline-flex">Iniciar sesión / Registrarse</a>
+      <a routerLink="/login" class="btn-rosa sm:hidden !px-3"><app-icono nombre="usuario" [tam]="18"></app-icono></a>
+      } @else {
+      <div class="relative">
+        <button type="button" (click)="menuUsuario = !menuUsuario"
+          class="flex items-center gap-2 bg-white border border-gray-200 rounded-full pl-1.5 pr-3 py-1.5 hover:bg-gray-50">
+          <span class="w-8 h-8 rounded-full bg-rosa-100 flex items-center justify-center text-xs font-bold">{{
+            sesion.iniciales }}</span>
+          <span class="text-sm font-semibold hidden sm:block">{{ sesion.usuario?.nombre }}</span>
+        </button>
+        @if (menuUsuario) {
+        <div class="absolute right-0 mt-2 w-52 tarjeta shadow-lg py-2 z-20" (click)="menuUsuario = false">
+          @if (sesion.esStaff) {
+          <a routerLink="/admin" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50">
+            <app-icono nombre="grafica" [tam]="16"></app-icono> Panel administrativo
+          </a>
+          }
+          <a routerLink="/mis-pedidos" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50">
+            <app-icono nombre="lista" [tam]="16"></app-icono> Mis pedidos
+          </a>
+          <a routerLink="/perfil" class="flex items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50">
+            <app-icono nombre="usuario" [tam]="16"></app-icono> Mi perfil
+          </a>
+          <button type="button" (click)="cerrarSesion()"
+            class="w-full flex items-center gap-2 px-4 py-2 text-sm text-rosa-700 hover:bg-gray-50">
+            <app-icono nombre="salir" [tam]="16"></app-icono> Cerrar sesión
+          </button>
+        </div>
+        }
+      </div>
+      }
+
+      <a routerLink="/tienda" class="btn-menta hidden lg:inline-flex">Pedir a domicilio</a>
+
+      <button type="button" class="xl:hidden p-2.5 rounded-xl hover:bg-gray-100" (click)="menuAbierto = !menuAbierto"
+        aria-label="Menú">
+        <app-icono nombre="menu" [tam]="20"></app-icono>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú en celular -->
+  @if (menuAbierto) {
+  <div class="xl:hidden border-t border-gray-100 px-4 py-3 space-y-1 bg-white">
+    <form (ngSubmit)="buscar()" class="md:hidden mb-2">
+      <input type="search" name="busquedaMovil" [(ngModel)]="busqueda" placeholder="Buscar helado" class="input">
+    </form>
+    @for (tipo of tipos; track tipo) {
+    <a [routerLink]="['/tienda/categoria', tipo]" (click)="menuAbierto = false"
+      class="block px-3 py-2 rounded-lg text-sm font-semibold hover:bg-rosa-50">
+      {{ nombreTipo(tipo) }}
+    </a>
+    }
+  </div>
+  }
+</header>
+
+<main class="max-w-[1280px] mx-auto px-4 py-6 md:py-8">
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="print:hidden border-t border-gray-200 mt-10">
+  <div
+    class="max-w-[1280px] mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+    <app-logo [tam]="34"></app-logo>
+    <p>Helados hechos cada mañana con fruta y leche de verdad.</p>
+    <p>© Dulce Nevado</p>
+  </div>
+</footer>

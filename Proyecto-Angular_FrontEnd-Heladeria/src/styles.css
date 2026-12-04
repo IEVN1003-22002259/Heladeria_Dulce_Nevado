@@ -1,0 +1,77 @@
+/* Estilos globales · Dulce Nevado (Tailwind 4 + Flowbite 4, igual que en clase) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Pacifico&display=swap');
+@import "flowbite/src/themes/default";
+
+@import "tailwindcss";
+
+@plugin "flowbite/plugin";
+
+@source "../node_modules/flowbite";
+
+/* Colores y tipografía tomados de Figma (Colores y tipografía) */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-logo: 'Pacifico', cursive;
+
+  --color-crema: #FAF8F4;
+  --color-tinta: #3A3A3A;
+  --color-cafe: #6B3F2A;
+  --color-lila: #A78BDA;
+
+  --color-rosa-50: #FDF2F4;
+  --color-rosa-100: #F9D9E0;
+  --color-rosa-300: #F6AEBB;
+  --color-rosa-400: #F49BAB;
+  --color-rosa-500: #EF8495;
+  --color-rosa-700: #C2405F;
+
+  --color-menta-50: #EEFAF5;
+  --color-menta-100: #DDF4EC;
+  --color-menta-300: #B9E9D9;
+  --color-menta-400: #9FE0C9;
+  --color-menta-700: #2F8A6B;
+}
+
+body {
+  @apply bg-crema text-tinta font-sans antialiased;
+}
+
+/* Clases reutilizables para no repetir utilidades en cada pantalla */
+@layer components {
+  .tarjeta { @apply bg-white border border-gray-200/80 rounded-2xl; }
+  .titulo { @apply text-3xl md:text-4xl font-extrabold text-tinta; }
+  .subtitulo { @apply text-gray-500 mt-1; }
+  .label { @apply block mb-1.5 text-sm font-semibold text-tinta; }
+  .input { @apply w-full bg-[#F3F1EE] border border-transparent rounded-xl px-3.5 py-2.5 text-sm text-tinta placeholder-gray-400 focus:bg-white focus:border-rosa-400 focus:ring-2 focus:ring-rosa-100 outline-none transition; }
+  .input-error { @apply border-red-400 bg-red-50; }
+  .error-texto { @apply text-xs text-red-600 mt-1; }
+
+  .btn-rosa { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 bg-rosa-400 text-tinta hover:bg-rosa-500 transition disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-menta { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 bg-menta-400 text-tinta hover:bg-menta-300 transition disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-blanco { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 bg-white border border-gray-200 text-tinta hover:bg-gray-50 transition disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-peligro { @apply inline-flex items-center justify-center gap-2 font-semibold text-sm rounded-xl px-4 py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 transition disabled:opacity-50; }
+  .enlace { @apply font-semibold text-rosa-700 underline underline-offset-4 hover:text-rosa-500 cursor-pointer; }
+
+  .tabla { @apply w-full text-sm text-left; }
+  .tabla thead { @apply bg-menta-100 text-tinta; }
+  .tabla th { @apply px-4 py-3 font-semibold whitespace-nowrap; }
+  .tabla td { @apply px-4 py-3.5 border-t border-gray-100 align-middle; }
+  .tabla tbody tr:hover { @apply bg-gray-50/60; }
+
+  .chip { @apply inline-block text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap; }
+  .filtro { @apply px-4 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 bg-white hover:bg-gray-50 transition; }
+  .filtro-activo { @apply bg-rosa-100 border-rosa-100 text-rosa-700; }
+
+  /* Paginación de tablas (Mostrando x–y de n · ← 1 2 3 →) */
+  .pagina-btn { @apply min-w-9 h-9 px-2.5 inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white text-sm font-semibold text-tinta hover:bg-rosa-50 hover:border-rosa-300 transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-gray-200; }
+  /* Ventana de términos y aviso de privacidad */
+  .politica-titulo { @apply text-base font-extrabold text-rosa-700 mb-2; }
+  .politica-subtitulo { @apply font-bold text-tinta mt-4 mb-1; }
+  .politica-lista { @apply list-disc pl-5 space-y-1; }
+
+  /* Leyenda de las gráficas: se toca para ocultar o mostrar */
+  .leyenda-chip { @apply inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs text-tinta hover:border-rosa-300 transition; }
+  .leyenda-chip b { @apply text-gray-500 font-semibold; }
+  .leyenda-apagada { @apply opacity-40 line-through bg-gray-50; }
+  .pagina-activa { @apply bg-rosa-500 border-rosa-500 text-white hover:bg-rosa-500 hover:border-rosa-500; }
+}

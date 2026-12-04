@@ -1,0 +1,78 @@
+<div class="grid lg:grid-cols-[minmax(0,1fr)_520px] gap-6">
+
+  <div class="relative overflow-hidden rounded-3xl bg-rosa-100 p-8 md:p-12 min-h-[420px] flex flex-col">
+    <div class="flex gap-4">
+      <span class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center"><app-icono nombre="correo" [tam]="34"></app-icono></span>
+      <span class="w-20 h-20 rounded-2xl bg-menta-100 flex items-center justify-center"><app-icono nombre="check" [tam]="34"></app-icono></span>
+    </div>
+    <div class="absolute -right-6 bottom-0 w-80 h-56 bg-menta-400 rounded-tl-[56px] hidden md:block"></div>
+    <div class="relative mt-auto max-w-sm">
+      <h2 class="text-4xl font-extrabold leading-tight">¿Se te<br>derritió la clave?</h2>
+      <p class="mt-3 text-gray-700">No pasa nada. En tres pasos vuelves a entrar.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta p-7 md:p-10">
+    <h1 class="text-4xl font-extrabold">Recuperar contraseña</h1>
+    <p class="text-gray-500 mt-1 mb-5">Te enviaremos un código a tu correo</p>
+
+    <div class="flex flex-wrap gap-2 mb-6">
+      @for (texto of pasos; track texto; let i = $index) {
+        <span class="chip" [class.bg-rosa-100]="paso === i + 1" [class.text-rosa-700]="paso === i + 1"
+              [class.bg-menta-100]="paso > i + 1" [class.text-menta-700]="paso > i + 1"
+              [class.bg-gray-100]="paso < i + 1">{{ texto }}</span>
+      }
+    </div>
+
+    <!-- Paso 1 -->
+    @if (paso === 1) {
+      <form [formGroup]="formCorreo" (ngSubmit)="enviarCodigo()" class="space-y-4" novalidate>
+        <div>
+          <label class="label">Correo electrónico</label>
+          <input type="email" formControlName="correo" class="input" placeholder="tucorreo@ejemplo.com"
+                 [class.input-error]="formCorreo.invalid && formCorreo.touched">
+        </div>
+        <button type="submit" class="btn-rosa w-full !py-3" [disabled]="enviando">{{ enviando ? 'Enviando…' : 'Enviar código' }}</button>
+      </form>
+    }
+
+    <!-- Paso 2 -->
+    @if (paso === 2) {
+      <form [formGroup]="formCodigo" (ngSubmit)="verificarCodigo()" class="space-y-4" novalidate>
+        <p class="text-sm bg-menta-50 rounded-xl p-3">Enviamos un código a <b>{{ correo }}</b>. Vence en 15 minutos.</p>
+        <div>
+          <label class="label">Código de 6 dígitos</label>
+          <input formControlName="codigo" class="input text-center text-2xl tracking-[0.5em] font-bold" maxlength="6"
+                 inputmode="numeric" placeholder="000000" [class.input-error]="formCodigo.invalid && formCodigo.touched">
+        </div>
+        <button type="submit" class="btn-menta w-full !py-3" [disabled]="enviando">Verificar código</button>
+        <button type="button" class="enlace text-sm block mx-auto" (click)="paso = 1">Cambiar correo o reenviar</button>
+      </form>
+    }
+
+    <!-- Paso 3 -->
+    @if (paso === 3) {
+      <form [formGroup]="formPassword" (ngSubmit)="guardarPassword()" class="space-y-4" novalidate>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="label">Nueva contraseña</label>
+            <input type="password" formControlName="password" class="input" placeholder="••••••••">
+          </div>
+          <div>
+            <label class="label">Confirmar</label>
+            <input type="password" formControlName="confirmar" class="input" placeholder="••••••••">
+          </div>
+        </div>
+        @if (formPassword.get('password')?.touched && formPassword.get('password')?.invalid) {
+          <p class="error-texto">Mínimo 8 caracteres</p>
+        }
+        @if (formPassword.hasError('noCoinciden') && formPassword.get('confirmar')?.touched) {
+          <p class="error-texto">Las contraseñas no coinciden</p>
+        }
+        <button type="submit" class="btn-menta w-full !py-3" [disabled]="enviando">Guardar contraseña</button>
+      </form>
+    }
+
+    <a routerLink="/login" class="enlace text-sm block text-center mt-6">Volver a iniciar sesión</a>
+  </div>
+</div>

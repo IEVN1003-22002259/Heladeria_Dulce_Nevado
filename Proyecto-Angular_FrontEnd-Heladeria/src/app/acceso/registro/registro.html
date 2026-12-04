@@ -1,0 +1,78 @@
+<div class="grid lg:grid-cols-[minmax(0,1fr)_520px] gap-6">
+
+  <div class="relative overflow-hidden rounded-3xl bg-rosa-100 p-8 md:p-12 min-h-[420px] flex flex-col">
+    <div class="flex gap-4">
+      <span class="w-20 h-20 rounded-2xl bg-white flex items-center justify-center"><app-icono nombre="usuario" [tam]="34"></app-icono></span>
+      <span class="w-20 h-20 rounded-2xl bg-menta-100 flex items-center justify-center"><app-icono nombre="carrito" [tam]="34"></app-icono></span>
+    </div>
+    <div class="absolute -right-6 bottom-0 w-80 h-56 bg-menta-400 rounded-tl-[56px] hidden md:block"></div>
+    <div class="relative mt-auto max-w-sm">
+      <h2 class="text-4xl font-extrabold leading-tight">Únete a la<br>familia heladera</h2>
+      <p class="mt-3 text-gray-700">Guarda tus direcciones, sigue tus pedidos y recibe cupones.</p>
+    </div>
+  </div>
+
+  <div class="tarjeta p-7 md:p-10">
+    <h1 class="text-4xl font-extrabold">Crear cuenta</h1>
+    <p class="text-gray-500 mt-1 mb-6">Regístrate como cliente para hacer pedidos</p>
+
+    <form [formGroup]="formulario" (ngSubmit)="crearCuenta()" class="space-y-4" novalidate>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label">Nombre</label>
+          <input formControlName="nombre" class="input" [class.input-error]="invalido('nombre')" placeholder="Ana">
+        </div>
+        <div>
+          <label class="label">Apellido</label>
+          <input formControlName="apellido" class="input" [class.input-error]="invalido('apellido')" placeholder="López">
+        </div>
+      </div>
+
+      <div>
+        <label class="label">Correo electrónico</label>
+        <input type="email" formControlName="correo" class="input" [class.input-error]="invalido('correo')" placeholder="tucorreo@ejemplo.com">
+        @if (invalido('correo')) { <p class="error-texto">Escribe un correo válido</p> }
+      </div>
+
+      <div>
+        <label class="label">Teléfono</label>
+        <input type="tel" formControlName="telefono" class="input" [class.input-error]="invalido('telefono')" placeholder="5555-1234">
+        @if (invalido('telefono')) { <p class="error-texto">Escribe un teléfono válido (8 a 15 dígitos)</p> }
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="label">Contraseña</label>
+          <input type="password" formControlName="password" class="input" [class.input-error]="invalido('password')" placeholder="Mínimo 8 caracteres">
+          @if (invalido('password')) { <p class="error-texto">Mínimo 8 caracteres</p> }
+        </div>
+        <div>
+          <label class="label">Confirmar contraseña</label>
+          <input type="password" formControlName="confirmar" class="input" [class.input-error]="noCoinciden" placeholder="Repite tu contraseña">
+          @if (noCoinciden) { <p class="error-texto">Las contraseñas no coinciden</p> }
+        </div>
+      </div>
+
+      <div class="flex items-start gap-2 text-sm">
+        <input id="terminos" type="checkbox" formControlName="terminos" class="w-4 h-4 mt-0.5 rounded accent-rosa-500 cursor-pointer"
+               (click)="abrirPoliticas($event)" aria-describedby="ayuda-terminos">
+        <label for="terminos" class="cursor-pointer" (click)="abrirPoliticas($event)">
+          Acepto los <button type="button" class="enlace" (click)="abrirPoliticas($event)">términos y el aviso de privacidad</button>
+        </label>
+      </div>
+      <p id="ayuda-terminos" class="text-xs text-gray-500 -mt-2">Se abrirá una ventana para que los leas; la casilla se marca al dar "Acepto".</p>
+      @if (invalido('terminos')) { <p class="error-texto -mt-2">Debes leer y aceptar los términos</p> }
+
+      <button type="submit" class="btn-rosa w-full !py-3" [disabled]="enviando">
+        {{ enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="text-center text-sm mt-5">¿Ya tienes cuenta? <a routerLink="/login" class="enlace">Inicia sesión</a></p>
+    <p class="text-xs text-gray-500 mt-4 text-center">Las cuentas de empleado y administrador las crea el administrador desde Usuarios.</p>
+  </div>
+</div>
+
+@if (verPoliticas) {
+  <app-politicas (aceptar)="aceptarPoliticas()" (cerrar)="cerrarPoliticas()"></app-politicas>
+}

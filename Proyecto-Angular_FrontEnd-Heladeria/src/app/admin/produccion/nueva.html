@@ -1,0 +1,78 @@
+<div class="mb-4">
+  <h1 class="titulo">Nueva orden de producción</h1>
+  <p class="subtitulo">Registra el lote que se fabricará hoy</p>
+</div>
+
+<app-pestanas [pestanas]="pestanas"></app-pestanas>
+
+<div class="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-5 items-start">
+  <div class="tarjeta p-6 space-y-5">
+    <div>
+      <label class="label">Tipo de producto</label>
+      <div class="flex flex-wrap gap-2">
+        @for (t of tipos; track t) {
+          <button type="button" class="filtro" [class.filtro-activo]="tipo === t" (click)="cambiarTipo(t)">{{ t }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <div>
+        <label class="label">Receta / sabor</label>
+        <select [(ngModel)]="id_receta" (ngModelChange)="cambioReceta()" class="input">
+          @for (r of recetasDelTipo; track r.id_receta) { <option [ngValue]="r.id_receta">{{ r.nombre }}</option> }
+          @if (recetasDelTipo.length === 0) { <option [ngValue]="null">No hay recetas de este tipo</option> }
+        </select>
+      </div>
+      <div>
+        <label class="label">Cantidad de piezas</label>
+        <input type="number" min="1" [(ngModel)]="piezas" (ngModelChange)="verificar()" class="input">
+      </div>
+      <div>
+        <label class="label">Responsable</label>
+        <input [(ngModel)]="responsable" class="input">
+      </div>
+      <div>
+        <label class="label">Congelador destino</label>
+        <select [(ngModel)]="id_congelador" class="input">
+          @for (c of congeladores; track c.id_congelador) { <option [ngValue]="c.id_congelador">{{ c.nombre }} · {{ c.ocupacion }}% ocupado</option> }
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <label class="label">Notas</label>
+      <textarea [(ngModel)]="notas" rows="2" class="input" placeholder="Ej. usar primero el lote de fresa que vence"></textarea>
+    </div>
+
+    <button type="button" class="btn-rosa w-full !py-3" [disabled]="creando || !alcanza || !insumos.length" (click)="iniciar()">
+      {{ creando ? 'Iniciando…' : 'Iniciar producción' }}
+    </button>
+    <p class="text-xs text-gray-500 text-center">Al iniciar, los ingredientes y empaques se descuentan del inventario (lote que vence primero).</p>
+  </div>
+
+  <aside class="tarjeta p-5">
+    <h2 class="text-xl font-bold mb-4">Insumos necesarios</h2>
+    <table class="w-full text-sm">
+      <thead class="text-gray-500"><tr><th class="text-left pb-2">Insumo</th><th class="text-right pb-2">Necesita</th><th class="text-right pb-2">Hay</th></tr></thead>
+      <tbody>
+        @for (i of insumos; track i.id_insumo) {
+          <tr class="border-t border-gray-100">
+            <td class="py-2">{{ i.nombre }}</td>
+            <td class="py-2 text-right">{{ i.necesita | number:'1.0-3' }} {{ i.unidad === 'pieza' ? '' : i.unidad }}</td>
+            <td class="py-2 text-right font-semibold whitespace-nowrap" [class.text-menta-700]="i.alcanza" [class.text-rosa-700]="!i.alcanza">
+              {{ i.hay | number:'1.0-2' }} {{ i.alcanza ? '✓' : '✗' }}
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3" class="py-6 text-center text-gray-500">Elige una receta</td></tr>
+        }
+      </tbody>
+    </table>
+    @for (f of faltantes; track f.id_insumo) {
+      <p class="mt-3 text-sm rounded-xl bg-rosa-50 text-rosa-700 p-3 font-semibold">
+        Faltan {{ f.faltan | number:'1.0-2' }} {{ f.unidad === 'pieza' ? '' : f.unidad }} de {{ f.nombre.toLowerCase() }}. Pide más o reduce el lote.
+      </p>
+    }
+  </aside>
+</div>
